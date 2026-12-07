@@ -5,12 +5,12 @@ import { generateClarificationQuestions } from "@/lib/generators/questions";
 import { RawAIAnalysisResponseSchema } from "@/lib/validators/analysis.schema";
 import type { ValidatedAnalysisResult } from "@/types/analysis";
 import {
-  callGeminiStructuredJson,
   extractJsonFromText,
   GeminiInvalidResponseError,
   type GeminiGenerateOptions,
   type GeminiGenerateResult,
 } from "./gemini";
+import { callAiStructuredJson } from "./provider";
 import { ANALYSIS_SYSTEM_PROMPT, buildAnalysisUserPrompt } from "./prompts";
 
 export type AICaller = (
@@ -26,7 +26,7 @@ export interface AnalyzeRequestParams {
 export async function analyzeClientRequest({
   projectName,
   originalRequest,
-  aiCaller = callGeminiStructuredJson,
+  aiCaller = callAiStructuredJson,
 }: AnalyzeRequestParams): Promise<ValidatedAnalysisResult> {
   const userPrompt = buildAnalysisUserPrompt(projectName, originalRequest);
 
