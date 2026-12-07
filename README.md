@@ -16,7 +16,7 @@
 
 ## Home Screen
 
-![BriefReady Home Screen](public/images/home-screenshot.png)
+![BriefReady Home Screen](public/images/Hero-section.png)
 
 ## Key Features
 
