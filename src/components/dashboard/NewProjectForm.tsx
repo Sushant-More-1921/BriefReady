@@ -117,7 +117,7 @@ export function NewProjectForm() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       <div>
         <Link
           href="/dashboard"

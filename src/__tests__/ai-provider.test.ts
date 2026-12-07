@@ -32,7 +32,7 @@ describe("AI Provider Fallback (Groq -> Gemini)", () => {
   it("uses Groq first and skips Gemini when Groq succeeds", async () => {
     const groqCaller = vi.fn().mockResolvedValue({
       rawText: '{"ok": true}',
-      modelUsed: "llama-3.3-70b-versatile",
+      modelUsed: "openai/gpt-oss-120b",
     });
     const geminiCaller = vi.fn();
 
@@ -43,7 +43,7 @@ describe("AI Provider Fallback (Groq -> Gemini)", () => {
 
     expect(result).toEqual({
       rawText: '{"ok": true}',
-      modelUsed: "llama-3.3-70b-versatile",
+      modelUsed: "openai/gpt-oss-120b",
     });
     expect(groqCaller).toHaveBeenCalledTimes(1);
     expect(geminiCaller).not.toHaveBeenCalled();
@@ -137,7 +137,7 @@ describe("callGroqStructuredJson", () => {
 
     expect(result).toEqual({
       rawText: '{"projectOverview":"Test"}',
-      modelUsed: "llama-3.3-70b-versatile",
+      modelUsed: "openai/gpt-oss-120b",
     });
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });

@@ -51,7 +51,7 @@ export interface GeminiGenerateResult {
 
 const DEFAULT_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
-const DEFAULT_TIMEOUT_MS = 30000;
+const DEFAULT_TIMEOUT_MS = 20000;
 
 export function extractJsonFromText(raw: string): unknown {
   const trimmed = raw.trim();

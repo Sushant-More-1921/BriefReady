@@ -38,17 +38,18 @@ export async function POST(req: Request) {
     if ("errorResponse" in parsed) return parsed.errorResponse;
 
     const existingSession = getSessionFromRequest(req);
-    const user = await findOrCreateWorkspaceUser({
-      userId: existingSession?.userId,
-      email: existingSession?.email,
-    });
-
-    const analysis = parsed.data.runAnalysis
-      ? await analyzeClientRequest({
-          projectName: parsed.data.projectName,
-          originalRequest: parsed.data.originalRequest,
-        })
-      : null;
+    const [user, analysis] = await Promise.all([
+      findOrCreateWorkspaceUser({
+        userId: existingSession?.userId,
+        email: existingSession?.email,
+      }),
+      parsed.data.runAnalysis
+        ? analyzeClientRequest({
+            projectName: parsed.data.projectName,
+            originalRequest: parsed.data.originalRequest,
+          })
+        : Promise.resolve(null),
+    ]);
 
     const project = await createProjectWithAnalysis({
       userId: user.id,

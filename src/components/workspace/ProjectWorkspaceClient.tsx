@@ -172,7 +172,7 @@ export function ProjectWorkspaceClient({
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="rounded-xl border border-[#E2E8F0] bg-white p-8 space-y-4 animate-pulse">
           <div className="h-6 w-1/3 rounded bg-slate-200" />
           <div className="h-4 w-2/3 rounded bg-slate-100" />
@@ -184,7 +184,7 @@ export function ProjectWorkspaceClient({
 
   if (error || !project) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-4">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-4">
         <Link
           href="/dashboard"
           className="inline-flex items-center gap-1.5 text-sm text-[#64748B] hover:text-[#1E293B]"
@@ -241,7 +241,7 @@ export function ProjectWorkspaceClient({
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -259,10 +259,10 @@ export function ProjectWorkspaceClient({
               Export .md
             </Button>
           </a>
-          <a href={`/api/projects/${project.id}/export?format=json`}>
+          <a href={`/api/projects/${project.id}/export?format=txt`}>
             <Button variant="outline" size="sm">
               <Download className="h-3.5 w-3.5" />
-              Export .json
+              Export .txt
             </Button>
           </a>
           <Button

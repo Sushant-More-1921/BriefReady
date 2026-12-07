@@ -16,7 +16,7 @@ export default function LandingPage() {
   return (
     <div className="bg-white">
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+      <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-5 lg:col-span-6">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
@@ -63,7 +63,7 @@ export default function LandingPage() {
 
       {/* Classification Overview */}
       <section className="border-t border-[#E2E8F0] bg-[#F8FAFC]">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-8">
           <div className="space-y-1">
             <h2 className="text-lg font-semibold text-[#1E293B]">
               Three-Tier Classification

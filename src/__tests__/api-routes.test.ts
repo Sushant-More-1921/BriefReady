@@ -504,5 +504,20 @@ describe("API Routes, Validation, Security & Authorization", () => {
     const md = await exportRes.text();
     expect(md).toContain("# BriefReady Export: My Project");
     expect(md).toContain("Product pages");
+
+    const txtRes = await exportGet(
+      new Request("http://localhost/api/projects/proj-1/export?format=txt", {
+        headers: { cookie },
+      }),
+      ctx
+    );
+    expect(txtRes.status).toBe(200);
+    expect(txtRes.headers.get("content-type")).toContain("text/plain");
+    expect(txtRes.headers.get("content-disposition")).toContain(
+      'filename="my-project.txt"'
+    );
+    const txt = await txtRes.text();
+    expect(txt).toContain("BRIEFREADY PROJECT REPORT — MY PROJECT");
+    expect(txt).toContain("**PRODUCT PAGES**");
   });
 });

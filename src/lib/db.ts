@@ -64,6 +64,8 @@ export function getDb(): PrismaClient {
       connectionString,
       max: 5,
       connectionTimeoutMillis: 10000,
+      idleTimeoutMillis: 30000,
+      allowExitOnIdle: true,
       ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
     const adapter = new PrismaPg(pool);

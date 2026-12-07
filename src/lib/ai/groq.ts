@@ -11,12 +11,12 @@ import {
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const DEFAULT_GROQ_MODEL =
-  process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+  process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
 const GROQ_FALLBACK_MODELS = [
-  "llama-3.3-70b-versatile",
-  "llama-3.1-8b-instant",
+  "openai/gpt-oss-120b",
+  "qwen/qwen3.8-27b",
 ];
-const DEFAULT_TIMEOUT_MS = 30000;
+const DEFAULT_TIMEOUT_MS = 20000;
 
 interface GroqChatCompletionResponse {
   choices?: Array<{
@@ -176,6 +176,7 @@ export async function callGroqStructuredJson(
       ).toLowerCase();
 
       const isRetryableModelIssue =
+        statusCode === 400 ||
         statusCode === 404 ||
         statusCode === 503 ||
         lower.includes("model_not_found") ||
