@@ -36,7 +36,7 @@ export function isDatabaseConfigured(): boolean {
   );
 }
 
-const PRISMA_SCHEMA_VERSION = 2;
+const PRISMA_SCHEMA_VERSION = 3;
 
 const globalForPrisma = globalThis as unknown as {
   __briefreadyPrisma?: PrismaClient;
@@ -62,7 +62,7 @@ export function getDb(): PrismaClient {
   const isStaleClient =
     !existing ||
     globalForPrisma.__briefreadyPrismaVersion !== PRISMA_SCHEMA_VERSION ||
-    !("requestVersion" in existing);
+    !("languageAnalysis" in existing);
 
   if (!isStaleClient) {
     return existing;

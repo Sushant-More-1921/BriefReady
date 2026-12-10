@@ -37,6 +37,7 @@ export const RawFindingSchema = z.object({
   clarificationNote: z.string().trim().max(500).nullable().optional(),
   importanceReason: z.string().trim().max(500).nullable().optional(),
   evidence: FindingEvidenceSchema,
+  translatedQuote: z.string().trim().max(500).nullable().optional(),
   priority: PriorityLevelSchema,
 });
 

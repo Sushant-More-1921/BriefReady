@@ -247,6 +247,10 @@ export type AnalysisWhereInput = {
   decisionRecords?: Prisma.DecisionRecordListRelationFilter
   requestVersions?: Prisma.RequestVersionListRelationFilter
   briefVersions?: Prisma.BriefVersionListRelationFilter
+  languageAnalyses?: Prisma.LanguageAnalysisListRelationFilter
+  requirementConflicts?: Prisma.RequirementConflictListRelationFilter
+  projectRisks?: Prisma.ProjectRiskListRelationFilter
+  definitionsOfDone?: Prisma.DefinitionOfDoneListRelationFilter
 }
 
 export type AnalysisOrderByWithRelationInput = {
@@ -267,6 +271,10 @@ export type AnalysisOrderByWithRelationInput = {
   decisionRecords?: Prisma.DecisionRecordOrderByRelationAggregateInput
   requestVersions?: Prisma.RequestVersionOrderByRelationAggregateInput
   briefVersions?: Prisma.BriefVersionOrderByRelationAggregateInput
+  languageAnalyses?: Prisma.LanguageAnalysisOrderByRelationAggregateInput
+  requirementConflicts?: Prisma.RequirementConflictOrderByRelationAggregateInput
+  projectRisks?: Prisma.ProjectRiskOrderByRelationAggregateInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneOrderByRelationAggregateInput
 }
 
 export type AnalysisWhereUniqueInput = Prisma.AtLeast<{
@@ -291,6 +299,10 @@ export type AnalysisWhereUniqueInput = Prisma.AtLeast<{
   decisionRecords?: Prisma.DecisionRecordListRelationFilter
   requestVersions?: Prisma.RequestVersionListRelationFilter
   briefVersions?: Prisma.BriefVersionListRelationFilter
+  languageAnalyses?: Prisma.LanguageAnalysisListRelationFilter
+  requirementConflicts?: Prisma.RequirementConflictListRelationFilter
+  projectRisks?: Prisma.ProjectRiskListRelationFilter
+  definitionsOfDone?: Prisma.DefinitionOfDoneListRelationFilter
 }, "id" | "projectId_version">
 
 export type AnalysisOrderByWithAggregationInput = {
@@ -344,6 +356,10 @@ export type AnalysisCreateInput = {
   decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisUncheckedCreateInput = {
@@ -363,6 +379,10 @@ export type AnalysisUncheckedCreateInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisUpdateInput = {
@@ -382,6 +402,10 @@ export type AnalysisUpdateInput = {
   decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisUncheckedUpdateInput = {
@@ -401,6 +425,10 @@ export type AnalysisUncheckedUpdateInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisCreateManyInput = {
@@ -647,6 +675,70 @@ export type AnalysisUpdateOneWithoutBriefVersionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AnalysisUpdateToOneWithWhereWithoutBriefVersionsInput, Prisma.AnalysisUpdateWithoutBriefVersionsInput>, Prisma.AnalysisUncheckedUpdateWithoutBriefVersionsInput>
 }
 
+export type AnalysisCreateNestedOneWithoutLanguageAnalysesInput = {
+  create?: Prisma.XOR<Prisma.AnalysisCreateWithoutLanguageAnalysesInput, Prisma.AnalysisUncheckedCreateWithoutLanguageAnalysesInput>
+  connectOrCreate?: Prisma.AnalysisCreateOrConnectWithoutLanguageAnalysesInput
+  connect?: Prisma.AnalysisWhereUniqueInput
+}
+
+export type AnalysisUpdateOneWithoutLanguageAnalysesNestedInput = {
+  create?: Prisma.XOR<Prisma.AnalysisCreateWithoutLanguageAnalysesInput, Prisma.AnalysisUncheckedCreateWithoutLanguageAnalysesInput>
+  connectOrCreate?: Prisma.AnalysisCreateOrConnectWithoutLanguageAnalysesInput
+  upsert?: Prisma.AnalysisUpsertWithoutLanguageAnalysesInput
+  disconnect?: Prisma.AnalysisWhereInput | boolean
+  delete?: Prisma.AnalysisWhereInput | boolean
+  connect?: Prisma.AnalysisWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AnalysisUpdateToOneWithWhereWithoutLanguageAnalysesInput, Prisma.AnalysisUpdateWithoutLanguageAnalysesInput>, Prisma.AnalysisUncheckedUpdateWithoutLanguageAnalysesInput>
+}
+
+export type AnalysisCreateNestedOneWithoutRequirementConflictsInput = {
+  create?: Prisma.XOR<Prisma.AnalysisCreateWithoutRequirementConflictsInput, Prisma.AnalysisUncheckedCreateWithoutRequirementConflictsInput>
+  connectOrCreate?: Prisma.AnalysisCreateOrConnectWithoutRequirementConflictsInput
+  connect?: Prisma.AnalysisWhereUniqueInput
+}
+
+export type AnalysisUpdateOneWithoutRequirementConflictsNestedInput = {
+  create?: Prisma.XOR<Prisma.AnalysisCreateWithoutRequirementConflictsInput, Prisma.AnalysisUncheckedCreateWithoutRequirementConflictsInput>
+  connectOrCreate?: Prisma.AnalysisCreateOrConnectWithoutRequirementConflictsInput
+  upsert?: Prisma.AnalysisUpsertWithoutRequirementConflictsInput
+  disconnect?: Prisma.AnalysisWhereInput | boolean
+  delete?: Prisma.AnalysisWhereInput | boolean
+  connect?: Prisma.AnalysisWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AnalysisUpdateToOneWithWhereWithoutRequirementConflictsInput, Prisma.AnalysisUpdateWithoutRequirementConflictsInput>, Prisma.AnalysisUncheckedUpdateWithoutRequirementConflictsInput>
+}
+
+export type AnalysisCreateNestedOneWithoutProjectRisksInput = {
+  create?: Prisma.XOR<Prisma.AnalysisCreateWithoutProjectRisksInput, Prisma.AnalysisUncheckedCreateWithoutProjectRisksInput>
+  connectOrCreate?: Prisma.AnalysisCreateOrConnectWithoutProjectRisksInput
+  connect?: Prisma.AnalysisWhereUniqueInput
+}
+
+export type AnalysisUpdateOneWithoutProjectRisksNestedInput = {
+  create?: Prisma.XOR<Prisma.AnalysisCreateWithoutProjectRisksInput, Prisma.AnalysisUncheckedCreateWithoutProjectRisksInput>
+  connectOrCreate?: Prisma.AnalysisCreateOrConnectWithoutProjectRisksInput
+  upsert?: Prisma.AnalysisUpsertWithoutProjectRisksInput
+  disconnect?: Prisma.AnalysisWhereInput | boolean
+  delete?: Prisma.AnalysisWhereInput | boolean
+  connect?: Prisma.AnalysisWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AnalysisUpdateToOneWithWhereWithoutProjectRisksInput, Prisma.AnalysisUpdateWithoutProjectRisksInput>, Prisma.AnalysisUncheckedUpdateWithoutProjectRisksInput>
+}
+
+export type AnalysisCreateNestedOneWithoutDefinitionsOfDoneInput = {
+  create?: Prisma.XOR<Prisma.AnalysisCreateWithoutDefinitionsOfDoneInput, Prisma.AnalysisUncheckedCreateWithoutDefinitionsOfDoneInput>
+  connectOrCreate?: Prisma.AnalysisCreateOrConnectWithoutDefinitionsOfDoneInput
+  connect?: Prisma.AnalysisWhereUniqueInput
+}
+
+export type AnalysisUpdateOneWithoutDefinitionsOfDoneNestedInput = {
+  create?: Prisma.XOR<Prisma.AnalysisCreateWithoutDefinitionsOfDoneInput, Prisma.AnalysisUncheckedCreateWithoutDefinitionsOfDoneInput>
+  connectOrCreate?: Prisma.AnalysisCreateOrConnectWithoutDefinitionsOfDoneInput
+  upsert?: Prisma.AnalysisUpsertWithoutDefinitionsOfDoneInput
+  disconnect?: Prisma.AnalysisWhereInput | boolean
+  delete?: Prisma.AnalysisWhereInput | boolean
+  connect?: Prisma.AnalysisWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AnalysisUpdateToOneWithWhereWithoutDefinitionsOfDoneInput, Prisma.AnalysisUpdateWithoutDefinitionsOfDoneInput>, Prisma.AnalysisUncheckedUpdateWithoutDefinitionsOfDoneInput>
+}
+
 export type AnalysisCreateWithoutProjectInput = {
   id?: string
   version: number
@@ -663,6 +755,10 @@ export type AnalysisCreateWithoutProjectInput = {
   decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisUncheckedCreateWithoutProjectInput = {
@@ -681,6 +777,10 @@ export type AnalysisUncheckedCreateWithoutProjectInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisCreateOrConnectWithoutProjectInput = {
@@ -741,6 +841,10 @@ export type AnalysisCreateWithoutSharedBriefsInput = {
   decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisUncheckedCreateWithoutSharedBriefsInput = {
@@ -759,6 +863,10 @@ export type AnalysisUncheckedCreateWithoutSharedBriefsInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisCreateOrConnectWithoutSharedBriefsInput = {
@@ -793,6 +901,10 @@ export type AnalysisUpdateWithoutSharedBriefsInput = {
   decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisUncheckedUpdateWithoutSharedBriefsInput = {
@@ -811,6 +923,10 @@ export type AnalysisUncheckedUpdateWithoutSharedBriefsInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisCreateWithoutClientResponsesInput = {
@@ -829,6 +945,10 @@ export type AnalysisCreateWithoutClientResponsesInput = {
   decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisUncheckedCreateWithoutClientResponsesInput = {
@@ -847,6 +967,10 @@ export type AnalysisUncheckedCreateWithoutClientResponsesInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisCreateOrConnectWithoutClientResponsesInput = {
@@ -881,6 +1005,10 @@ export type AnalysisUpdateWithoutClientResponsesInput = {
   decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisUncheckedUpdateWithoutClientResponsesInput = {
@@ -899,6 +1027,10 @@ export type AnalysisUncheckedUpdateWithoutClientResponsesInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisCreateWithoutRequirementApprovalsInput = {
@@ -917,6 +1049,10 @@ export type AnalysisCreateWithoutRequirementApprovalsInput = {
   decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisUncheckedCreateWithoutRequirementApprovalsInput = {
@@ -935,6 +1071,10 @@ export type AnalysisUncheckedCreateWithoutRequirementApprovalsInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisCreateOrConnectWithoutRequirementApprovalsInput = {
@@ -969,6 +1109,10 @@ export type AnalysisUpdateWithoutRequirementApprovalsInput = {
   decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisUncheckedUpdateWithoutRequirementApprovalsInput = {
@@ -987,6 +1131,10 @@ export type AnalysisUncheckedUpdateWithoutRequirementApprovalsInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisCreateWithoutDecisionRecordsInput = {
@@ -1005,6 +1153,10 @@ export type AnalysisCreateWithoutDecisionRecordsInput = {
   requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisUncheckedCreateWithoutDecisionRecordsInput = {
@@ -1023,6 +1175,10 @@ export type AnalysisUncheckedCreateWithoutDecisionRecordsInput = {
   requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisCreateOrConnectWithoutDecisionRecordsInput = {
@@ -1057,6 +1213,10 @@ export type AnalysisUpdateWithoutDecisionRecordsInput = {
   requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisUncheckedUpdateWithoutDecisionRecordsInput = {
@@ -1075,6 +1235,10 @@ export type AnalysisUncheckedUpdateWithoutDecisionRecordsInput = {
   requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisCreateWithoutRequestVersionsInput = {
@@ -1093,6 +1257,10 @@ export type AnalysisCreateWithoutRequestVersionsInput = {
   requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutAnalysisInput
   decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisUncheckedCreateWithoutRequestVersionsInput = {
@@ -1111,6 +1279,10 @@ export type AnalysisUncheckedCreateWithoutRequestVersionsInput = {
   requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutAnalysisInput
   decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
   briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisCreateOrConnectWithoutRequestVersionsInput = {
@@ -1145,6 +1317,10 @@ export type AnalysisUpdateWithoutRequestVersionsInput = {
   requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutAnalysisNestedInput
   decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisUncheckedUpdateWithoutRequestVersionsInput = {
@@ -1163,6 +1339,10 @@ export type AnalysisUncheckedUpdateWithoutRequestVersionsInput = {
   requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutAnalysisNestedInput
   decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisCreateWithoutBriefVersionsInput = {
@@ -1181,6 +1361,10 @@ export type AnalysisCreateWithoutBriefVersionsInput = {
   requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutAnalysisInput
   decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisUncheckedCreateWithoutBriefVersionsInput = {
@@ -1199,6 +1383,10 @@ export type AnalysisUncheckedCreateWithoutBriefVersionsInput = {
   requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutAnalysisInput
   decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
   requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
 }
 
 export type AnalysisCreateOrConnectWithoutBriefVersionsInput = {
@@ -1233,6 +1421,10 @@ export type AnalysisUpdateWithoutBriefVersionsInput = {
   requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutAnalysisNestedInput
   decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisUncheckedUpdateWithoutBriefVersionsInput = {
@@ -1251,6 +1443,426 @@ export type AnalysisUncheckedUpdateWithoutBriefVersionsInput = {
   requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutAnalysisNestedInput
   decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
+}
+
+export type AnalysisCreateWithoutLanguageAnalysesInput = {
+  id?: string
+  version: number
+  projectOverview: string
+  findings: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: string | null
+  createdAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutAnalysesInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutAnalysisInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutAnalysisInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutAnalysisInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
+  requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
+  briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
+}
+
+export type AnalysisUncheckedCreateWithoutLanguageAnalysesInput = {
+  id?: string
+  projectId: string
+  version: number
+  projectOverview: string
+  findings: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: string | null
+  createdAt?: Date | string
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutAnalysisInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutAnalysisInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
+  requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
+}
+
+export type AnalysisCreateOrConnectWithoutLanguageAnalysesInput = {
+  where: Prisma.AnalysisWhereUniqueInput
+  create: Prisma.XOR<Prisma.AnalysisCreateWithoutLanguageAnalysesInput, Prisma.AnalysisUncheckedCreateWithoutLanguageAnalysesInput>
+}
+
+export type AnalysisUpsertWithoutLanguageAnalysesInput = {
+  update: Prisma.XOR<Prisma.AnalysisUpdateWithoutLanguageAnalysesInput, Prisma.AnalysisUncheckedUpdateWithoutLanguageAnalysesInput>
+  create: Prisma.XOR<Prisma.AnalysisCreateWithoutLanguageAnalysesInput, Prisma.AnalysisUncheckedCreateWithoutLanguageAnalysesInput>
+  where?: Prisma.AnalysisWhereInput
+}
+
+export type AnalysisUpdateToOneWithWhereWithoutLanguageAnalysesInput = {
+  where?: Prisma.AnalysisWhereInput
+  data: Prisma.XOR<Prisma.AnalysisUpdateWithoutLanguageAnalysesInput, Prisma.AnalysisUncheckedUpdateWithoutLanguageAnalysesInput>
+}
+
+export type AnalysisUpdateWithoutLanguageAnalysesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  projectOverview?: Prisma.StringFieldUpdateOperationsInput | string
+  findings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutAnalysesNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutAnalysisNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutAnalysisNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutAnalysisNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
+  requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
+  briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
+}
+
+export type AnalysisUncheckedUpdateWithoutLanguageAnalysesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  projectOverview?: Prisma.StringFieldUpdateOperationsInput | string
+  findings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutAnalysisNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutAnalysisNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
+  requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
+}
+
+export type AnalysisCreateWithoutRequirementConflictsInput = {
+  id?: string
+  version: number
+  projectOverview: string
+  findings: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: string | null
+  createdAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutAnalysesInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutAnalysisInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutAnalysisInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutAnalysisInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
+  requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
+  briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
+}
+
+export type AnalysisUncheckedCreateWithoutRequirementConflictsInput = {
+  id?: string
+  projectId: string
+  version: number
+  projectOverview: string
+  findings: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: string | null
+  createdAt?: Date | string
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutAnalysisInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutAnalysisInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
+  requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
+}
+
+export type AnalysisCreateOrConnectWithoutRequirementConflictsInput = {
+  where: Prisma.AnalysisWhereUniqueInput
+  create: Prisma.XOR<Prisma.AnalysisCreateWithoutRequirementConflictsInput, Prisma.AnalysisUncheckedCreateWithoutRequirementConflictsInput>
+}
+
+export type AnalysisUpsertWithoutRequirementConflictsInput = {
+  update: Prisma.XOR<Prisma.AnalysisUpdateWithoutRequirementConflictsInput, Prisma.AnalysisUncheckedUpdateWithoutRequirementConflictsInput>
+  create: Prisma.XOR<Prisma.AnalysisCreateWithoutRequirementConflictsInput, Prisma.AnalysisUncheckedCreateWithoutRequirementConflictsInput>
+  where?: Prisma.AnalysisWhereInput
+}
+
+export type AnalysisUpdateToOneWithWhereWithoutRequirementConflictsInput = {
+  where?: Prisma.AnalysisWhereInput
+  data: Prisma.XOR<Prisma.AnalysisUpdateWithoutRequirementConflictsInput, Prisma.AnalysisUncheckedUpdateWithoutRequirementConflictsInput>
+}
+
+export type AnalysisUpdateWithoutRequirementConflictsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  projectOverview?: Prisma.StringFieldUpdateOperationsInput | string
+  findings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutAnalysesNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutAnalysisNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutAnalysisNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutAnalysisNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
+  requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
+  briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
+}
+
+export type AnalysisUncheckedUpdateWithoutRequirementConflictsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  projectOverview?: Prisma.StringFieldUpdateOperationsInput | string
+  findings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutAnalysisNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutAnalysisNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
+  requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
+}
+
+export type AnalysisCreateWithoutProjectRisksInput = {
+  id?: string
+  version: number
+  projectOverview: string
+  findings: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: string | null
+  createdAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutAnalysesInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutAnalysisInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutAnalysisInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutAnalysisInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
+  requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
+  briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneCreateNestedManyWithoutAnalysisInput
+}
+
+export type AnalysisUncheckedCreateWithoutProjectRisksInput = {
+  id?: string
+  projectId: string
+  version: number
+  projectOverview: string
+  findings: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: string | null
+  createdAt?: Date | string
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutAnalysisInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutAnalysisInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
+  requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedCreateNestedManyWithoutAnalysisInput
+}
+
+export type AnalysisCreateOrConnectWithoutProjectRisksInput = {
+  where: Prisma.AnalysisWhereUniqueInput
+  create: Prisma.XOR<Prisma.AnalysisCreateWithoutProjectRisksInput, Prisma.AnalysisUncheckedCreateWithoutProjectRisksInput>
+}
+
+export type AnalysisUpsertWithoutProjectRisksInput = {
+  update: Prisma.XOR<Prisma.AnalysisUpdateWithoutProjectRisksInput, Prisma.AnalysisUncheckedUpdateWithoutProjectRisksInput>
+  create: Prisma.XOR<Prisma.AnalysisCreateWithoutProjectRisksInput, Prisma.AnalysisUncheckedCreateWithoutProjectRisksInput>
+  where?: Prisma.AnalysisWhereInput
+}
+
+export type AnalysisUpdateToOneWithWhereWithoutProjectRisksInput = {
+  where?: Prisma.AnalysisWhereInput
+  data: Prisma.XOR<Prisma.AnalysisUpdateWithoutProjectRisksInput, Prisma.AnalysisUncheckedUpdateWithoutProjectRisksInput>
+}
+
+export type AnalysisUpdateWithoutProjectRisksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  projectOverview?: Prisma.StringFieldUpdateOperationsInput | string
+  findings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutAnalysesNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutAnalysisNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutAnalysisNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutAnalysisNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
+  requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
+  briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
+}
+
+export type AnalysisUncheckedUpdateWithoutProjectRisksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  projectOverview?: Prisma.StringFieldUpdateOperationsInput | string
+  findings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutAnalysisNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutAnalysisNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
+  requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
+}
+
+export type AnalysisCreateWithoutDefinitionsOfDoneInput = {
+  id?: string
+  version: number
+  projectOverview: string
+  findings: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: string | null
+  createdAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutAnalysesInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutAnalysisInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutAnalysisInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutAnalysisInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutAnalysisInput
+  requestVersions?: Prisma.RequestVersionCreateNestedManyWithoutAnalysisInput
+  briefVersions?: Prisma.BriefVersionCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskCreateNestedManyWithoutAnalysisInput
+}
+
+export type AnalysisUncheckedCreateWithoutDefinitionsOfDoneInput = {
+  id?: string
+  projectId: string
+  version: number
+  projectOverview: string
+  findings: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: string | null
+  createdAt?: Date | string
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutAnalysisInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutAnalysisInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutAnalysisInput
+  requestVersions?: Prisma.RequestVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  briefVersions?: Prisma.BriefVersionUncheckedCreateNestedManyWithoutAnalysisInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedCreateNestedManyWithoutAnalysisInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedCreateNestedManyWithoutAnalysisInput
+  projectRisks?: Prisma.ProjectRiskUncheckedCreateNestedManyWithoutAnalysisInput
+}
+
+export type AnalysisCreateOrConnectWithoutDefinitionsOfDoneInput = {
+  where: Prisma.AnalysisWhereUniqueInput
+  create: Prisma.XOR<Prisma.AnalysisCreateWithoutDefinitionsOfDoneInput, Prisma.AnalysisUncheckedCreateWithoutDefinitionsOfDoneInput>
+}
+
+export type AnalysisUpsertWithoutDefinitionsOfDoneInput = {
+  update: Prisma.XOR<Prisma.AnalysisUpdateWithoutDefinitionsOfDoneInput, Prisma.AnalysisUncheckedUpdateWithoutDefinitionsOfDoneInput>
+  create: Prisma.XOR<Prisma.AnalysisCreateWithoutDefinitionsOfDoneInput, Prisma.AnalysisUncheckedCreateWithoutDefinitionsOfDoneInput>
+  where?: Prisma.AnalysisWhereInput
+}
+
+export type AnalysisUpdateToOneWithWhereWithoutDefinitionsOfDoneInput = {
+  where?: Prisma.AnalysisWhereInput
+  data: Prisma.XOR<Prisma.AnalysisUpdateWithoutDefinitionsOfDoneInput, Prisma.AnalysisUncheckedUpdateWithoutDefinitionsOfDoneInput>
+}
+
+export type AnalysisUpdateWithoutDefinitionsOfDoneInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  projectOverview?: Prisma.StringFieldUpdateOperationsInput | string
+  findings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutAnalysesNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutAnalysisNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutAnalysisNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutAnalysisNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
+  requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
+  briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+}
+
+export type AnalysisUncheckedUpdateWithoutDefinitionsOfDoneInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  projectOverview?: Prisma.StringFieldUpdateOperationsInput | string
+  findings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  questions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  brief?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  verificationSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modelUsed?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutAnalysisNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutAnalysisNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
+  requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisCreateManyProjectInput = {
@@ -1281,6 +1893,10 @@ export type AnalysisUpdateWithoutProjectInput = {
   decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisUncheckedUpdateWithoutProjectInput = {
@@ -1299,6 +1915,10 @@ export type AnalysisUncheckedUpdateWithoutProjectInput = {
   decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutAnalysisNestedInput
   requestVersions?: Prisma.RequestVersionUncheckedUpdateManyWithoutAnalysisNestedInput
   briefVersions?: Prisma.BriefVersionUncheckedUpdateManyWithoutAnalysisNestedInput
+  languageAnalyses?: Prisma.LanguageAnalysisUncheckedUpdateManyWithoutAnalysisNestedInput
+  requirementConflicts?: Prisma.RequirementConflictUncheckedUpdateManyWithoutAnalysisNestedInput
+  projectRisks?: Prisma.ProjectRiskUncheckedUpdateManyWithoutAnalysisNestedInput
+  definitionsOfDone?: Prisma.DefinitionOfDoneUncheckedUpdateManyWithoutAnalysisNestedInput
 }
 
 export type AnalysisUncheckedUpdateManyWithoutProjectInput = {
@@ -1325,6 +1945,10 @@ export type AnalysisCountOutputType = {
   decisionRecords: number
   requestVersions: number
   briefVersions: number
+  languageAnalyses: number
+  requirementConflicts: number
+  projectRisks: number
+  definitionsOfDone: number
 }
 
 export type AnalysisCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1334,6 +1958,10 @@ export type AnalysisCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   decisionRecords?: boolean | AnalysisCountOutputTypeCountDecisionRecordsArgs
   requestVersions?: boolean | AnalysisCountOutputTypeCountRequestVersionsArgs
   briefVersions?: boolean | AnalysisCountOutputTypeCountBriefVersionsArgs
+  languageAnalyses?: boolean | AnalysisCountOutputTypeCountLanguageAnalysesArgs
+  requirementConflicts?: boolean | AnalysisCountOutputTypeCountRequirementConflictsArgs
+  projectRisks?: boolean | AnalysisCountOutputTypeCountProjectRisksArgs
+  definitionsOfDone?: boolean | AnalysisCountOutputTypeCountDefinitionsOfDoneArgs
 }
 
 /**
@@ -1388,6 +2016,34 @@ export type AnalysisCountOutputTypeCountBriefVersionsArgs<ExtArgs extends runtim
   where?: Prisma.BriefVersionWhereInput
 }
 
+/**
+ * AnalysisCountOutputType without action
+ */
+export type AnalysisCountOutputTypeCountLanguageAnalysesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LanguageAnalysisWhereInput
+}
+
+/**
+ * AnalysisCountOutputType without action
+ */
+export type AnalysisCountOutputTypeCountRequirementConflictsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RequirementConflictWhereInput
+}
+
+/**
+ * AnalysisCountOutputType without action
+ */
+export type AnalysisCountOutputTypeCountProjectRisksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectRiskWhereInput
+}
+
+/**
+ * AnalysisCountOutputType without action
+ */
+export type AnalysisCountOutputTypeCountDefinitionsOfDoneArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DefinitionOfDoneWhereInput
+}
+
 
 export type AnalysisSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1407,6 +2063,10 @@ export type AnalysisSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   decisionRecords?: boolean | Prisma.Analysis$decisionRecordsArgs<ExtArgs>
   requestVersions?: boolean | Prisma.Analysis$requestVersionsArgs<ExtArgs>
   briefVersions?: boolean | Prisma.Analysis$briefVersionsArgs<ExtArgs>
+  languageAnalyses?: boolean | Prisma.Analysis$languageAnalysesArgs<ExtArgs>
+  requirementConflicts?: boolean | Prisma.Analysis$requirementConflictsArgs<ExtArgs>
+  projectRisks?: boolean | Prisma.Analysis$projectRisksArgs<ExtArgs>
+  definitionsOfDone?: boolean | Prisma.Analysis$definitionsOfDoneArgs<ExtArgs>
   _count?: boolean | Prisma.AnalysisCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["analysis"]>
 
@@ -1460,6 +2120,10 @@ export type AnalysisInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   decisionRecords?: boolean | Prisma.Analysis$decisionRecordsArgs<ExtArgs>
   requestVersions?: boolean | Prisma.Analysis$requestVersionsArgs<ExtArgs>
   briefVersions?: boolean | Prisma.Analysis$briefVersionsArgs<ExtArgs>
+  languageAnalyses?: boolean | Prisma.Analysis$languageAnalysesArgs<ExtArgs>
+  requirementConflicts?: boolean | Prisma.Analysis$requirementConflictsArgs<ExtArgs>
+  projectRisks?: boolean | Prisma.Analysis$projectRisksArgs<ExtArgs>
+  definitionsOfDone?: boolean | Prisma.Analysis$definitionsOfDoneArgs<ExtArgs>
   _count?: boolean | Prisma.AnalysisCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AnalysisIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1479,6 +2143,10 @@ export type $AnalysisPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     decisionRecords: Prisma.$DecisionRecordPayload<ExtArgs>[]
     requestVersions: Prisma.$RequestVersionPayload<ExtArgs>[]
     briefVersions: Prisma.$BriefVersionPayload<ExtArgs>[]
+    languageAnalyses: Prisma.$LanguageAnalysisPayload<ExtArgs>[]
+    requirementConflicts: Prisma.$RequirementConflictPayload<ExtArgs>[]
+    projectRisks: Prisma.$ProjectRiskPayload<ExtArgs>[]
+    definitionsOfDone: Prisma.$DefinitionOfDonePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1892,6 +2560,10 @@ export interface Prisma__AnalysisClient<T, Null = never, ExtArgs extends runtime
   decisionRecords<T extends Prisma.Analysis$decisionRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Analysis$decisionRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DecisionRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   requestVersions<T extends Prisma.Analysis$requestVersionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Analysis$requestVersionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RequestVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   briefVersions<T extends Prisma.Analysis$briefVersionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Analysis$briefVersionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BriefVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  languageAnalyses<T extends Prisma.Analysis$languageAnalysesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Analysis$languageAnalysesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LanguageAnalysisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requirementConflicts<T extends Prisma.Analysis$requirementConflictsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Analysis$requirementConflictsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RequirementConflictPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  projectRisks<T extends Prisma.Analysis$projectRisksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Analysis$projectRisksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectRiskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  definitionsOfDone<T extends Prisma.Analysis$definitionsOfDoneArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Analysis$definitionsOfDoneArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DefinitionOfDonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2473,6 +3145,102 @@ export type Analysis$briefVersionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.BriefVersionScalarFieldEnum | Prisma.BriefVersionScalarFieldEnum[]
+}
+
+/**
+ * Analysis.languageAnalyses
+ */
+export type Analysis$languageAnalysesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LanguageAnalysis
+   */
+  select?: Prisma.LanguageAnalysisSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LanguageAnalysis
+   */
+  omit?: Prisma.LanguageAnalysisOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LanguageAnalysisInclude<ExtArgs> | null
+  where?: Prisma.LanguageAnalysisWhereInput
+  orderBy?: Prisma.LanguageAnalysisOrderByWithRelationInput | Prisma.LanguageAnalysisOrderByWithRelationInput[]
+  cursor?: Prisma.LanguageAnalysisWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LanguageAnalysisScalarFieldEnum | Prisma.LanguageAnalysisScalarFieldEnum[]
+}
+
+/**
+ * Analysis.requirementConflicts
+ */
+export type Analysis$requirementConflictsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RequirementConflict
+   */
+  select?: Prisma.RequirementConflictSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RequirementConflict
+   */
+  omit?: Prisma.RequirementConflictOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RequirementConflictInclude<ExtArgs> | null
+  where?: Prisma.RequirementConflictWhereInput
+  orderBy?: Prisma.RequirementConflictOrderByWithRelationInput | Prisma.RequirementConflictOrderByWithRelationInput[]
+  cursor?: Prisma.RequirementConflictWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RequirementConflictScalarFieldEnum | Prisma.RequirementConflictScalarFieldEnum[]
+}
+
+/**
+ * Analysis.projectRisks
+ */
+export type Analysis$projectRisksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectRisk
+   */
+  select?: Prisma.ProjectRiskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectRisk
+   */
+  omit?: Prisma.ProjectRiskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectRiskInclude<ExtArgs> | null
+  where?: Prisma.ProjectRiskWhereInput
+  orderBy?: Prisma.ProjectRiskOrderByWithRelationInput | Prisma.ProjectRiskOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectRiskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectRiskScalarFieldEnum | Prisma.ProjectRiskScalarFieldEnum[]
+}
+
+/**
+ * Analysis.definitionsOfDone
+ */
+export type Analysis$definitionsOfDoneArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DefinitionOfDone
+   */
+  select?: Prisma.DefinitionOfDoneSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DefinitionOfDone
+   */
+  omit?: Prisma.DefinitionOfDoneOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DefinitionOfDoneInclude<ExtArgs> | null
+  where?: Prisma.DefinitionOfDoneWhereInput
+  orderBy?: Prisma.DefinitionOfDoneOrderByWithRelationInput | Prisma.DefinitionOfDoneOrderByWithRelationInput[]
+  cursor?: Prisma.DefinitionOfDoneWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DefinitionOfDoneScalarFieldEnum | Prisma.DefinitionOfDoneScalarFieldEnum[]
 }
 
 /**

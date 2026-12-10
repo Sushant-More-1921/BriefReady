@@ -36,6 +36,11 @@ model Project {
   briefVersions        BriefVersion[]
   versionComparisons   VersionComparison[]
   scopeChanges         ScopeChange[]
+  languageAnalyses     LanguageAnalysis[]
+  requirementConflicts RequirementConflict[]
+  projectRisks         ProjectRisk[]
+  definitionsOfDone    DefinitionOfDone[]
+  dodItems             DoDItem[]
 
   @@index([userId, updatedAt])
 }
@@ -58,6 +63,10 @@ model Analysis {
   decisionRecords      DecisionRecord[]
   requestVersions      RequestVersion[]
   briefVersions        BriefVersion[]
+  languageAnalyses     LanguageAnalysis[]
+  requirementConflicts RequirementConflict[]
+  projectRisks         ProjectRisk[]
+  definitionsOfDone    DefinitionOfDone[]
 
   @@unique([projectId, version])
   @@index([projectId, createdAt])
@@ -257,4 +266,105 @@ model ScopeChange {
 
   @@index([projectId, createdAt])
   @@index([comparisonId])
+}
+
+model LanguageAnalysis {
+  id                String    @id @default(cuid())
+  projectId         String
+  analysisId        String?
+  detectedLanguage  String
+  primaryLanguage   String
+  secondaryLanguage String?
+  isMixedLanguage   Boolean   @default(false)
+  supported         Boolean   @default(true)
+  confidence        String    @default("high")
+  analysisStatus    String    @default("Completed")
+  warningMessage    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  project           Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysis          Analysis? @relation(fields: [analysisId], references: [id], onDelete: SetNull)
+
+  @@unique([analysisId])
+  @@index([projectId, createdAt])
+}
+
+model RequirementConflict {
+  id                    String    @id @default(cuid())
+  projectId             String
+  analysisId            String?
+  requirementAId        String
+  requirementATitle     String
+  requirementAQuote     String?
+  requirementBId        String
+  requirementBTitle     String
+  requirementBQuote     String?
+  explanation           String
+  severity              String    @default("Medium")
+  clarificationQuestion String
+  status                String    @default("Detected")
+  resolutionNote        String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  project               Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysis              Analysis? @relation(fields: [analysisId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, status])
+  @@index([analysisId])
+}
+
+model ProjectRisk {
+  id                 String    @id @default(cuid())
+  projectId          String
+  analysisId         String?
+  title              String
+  description        String
+  relatedFindingId   String?
+  relatedRequirement String
+  evidenceOrReason   String
+  riskLevel          String    @default("Medium")
+  mitigation         String
+  status             String    @default("Open")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  project            Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysis           Analysis? @relation(fields: [analysisId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, riskLevel])
+  @@index([analysisId])
+}
+
+model DefinitionOfDone {
+  id         String    @id @default(cuid())
+  projectId  String
+  analysisId String?
+  title      String    @default("Definition of Done")
+  summary    String    @default("")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysis   Analysis? @relation(fields: [analysisId], references: [id], onDelete: SetNull)
+  items      DoDItem[]
+
+  @@unique([analysisId])
+  @@index([projectId, createdAt])
+}
+
+model DoDItem {
+  id                 String           @id @default(cuid())
+  definitionOfDoneId String
+  projectId          String
+  sourceFindingId    String?
+  relatedRequirement String
+  criterion          String
+  needsClarification Boolean          @default(false)
+  status             String           @default("Pending")
+  sortOrder          Int              @default(0)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  definitionOfDone   DefinitionOfDone @relation(fields: [definitionOfDoneId], references: [id], onDelete: Cascade)
+  project            Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([definitionOfDoneId, sortOrder])
+  @@index([projectId, status])
 }

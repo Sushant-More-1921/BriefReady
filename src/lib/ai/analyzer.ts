@@ -2,6 +2,7 @@ import { verifyFindings } from "@/lib/evidence/verifier";
 import { generateProjectBrief } from "@/lib/generators/brief";
 import { generateDeliverablesChecklist } from "@/lib/generators/checklist";
 import { generateClarificationQuestions } from "@/lib/generators/questions";
+import { detectClientRequestLanguage } from "@/lib/intelligence/language";
 import { RawAIAnalysisResponseSchema } from "@/lib/validators/analysis.schema";
 import type { ValidatedAnalysisResult } from "@/types/analysis";
 import {
@@ -28,6 +29,7 @@ export async function analyzeClientRequest({
   originalRequest,
   aiCaller = callAiStructuredJson,
 }: AnalyzeRequestParams): Promise<ValidatedAnalysisResult> {
+  const languageAnalysis = detectClientRequestLanguage(originalRequest);
   const userPrompt = buildAnalysisUserPrompt(projectName, originalRequest);
 
   const { rawText, modelUsed } = await aiCaller({
@@ -73,5 +75,6 @@ export async function analyzeClientRequest({
     verificationSummary,
     modelUsed,
     analyzedAt: new Date().toISOString(),
+    languageAnalysis,
   };
 }

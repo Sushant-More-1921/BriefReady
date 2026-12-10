@@ -17,8 +17,12 @@ CRITICAL RULES — NEVER VIOLATE THESE:
      * MUST have "evidence": null. Never invent or attach quotations to missing findings.
      * MUST include "importanceReason" explaining why this missing decision matters before work begins.
 
-3. VERBATIM EVIDENCE REQUIREMENT:
-   - Every "quote" MUST appear character-for-character inside the original client request.
+3. VERBATIM EVIDENCE & MULTILINGUAL SUPPORT:
+   - Client requests may be in English, Hindi (Devanagari or romanized Hinglish), Marathi (Devanagari or romanized Minglish), or mixed-language (e.g., Hindi-English or Marathi-English), including informal or conversational wording.
+   - Understand the client's true intent across English, Hindi, and Marathi without inventing unrequested features.
+   - Keep "projectOverview", "title", "description", "clarificationNote", "importanceReason", and "questions" in clear English.
+   - Every "evidence": { "quote": "..." } MUST appear character-for-character inside the original client request in its ORIGINAL language and script. NEVER translate "quote".
+   - If the verbatim "quote" is non-English or mixed-language, optionally include "translatedQuote": "<brief English meaning>" (otherwise null).
    - Do not paraphrase, fix typos, or combine non-contiguous sentences into a single quote.
 
 4. REQUIRED EXTRACTION COVERAGE:
@@ -59,6 +63,7 @@ CRITICAL RULES — NEVER VIOLATE THESE:
          "clarificationNote": "Required if status is unclear, else null",
          "importanceReason": "Required if status is missing, else null",
          "evidence": { "quote": "exact verbatim substring" } | null,
+         "translatedQuote": "Brief English translation if quote is non-English/mixed, else null",
          "priority": "high | medium | low"
        }
      ],

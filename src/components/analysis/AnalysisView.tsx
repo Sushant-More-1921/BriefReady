@@ -4,23 +4,27 @@ import * as React from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Globe,
   HelpCircle,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { detectClientRequestLanguage } from "@/lib/intelligence/language";
 import type {
   FindingStatus,
   VerificationSummary,
   VerifiedFinding,
 } from "@/types/analysis";
+import type { LanguageDetectionResult } from "@/types/intelligence";
 
 interface AnalysisViewProps {
   projectOverview: string;
   findings: VerifiedFinding[];
   verificationSummary?: VerificationSummary;
   originalRequest?: string;
+  languageAnalysis?: LanguageDetectionResult;
 }
 
 const STATUS_META: Record<
@@ -115,6 +119,14 @@ function FindingItem({ finding }: { finding: VerifiedFinding }) {
           <p className="mt-0.5 font-mono text-xs text-[#1E293B]">
             &ldquo;{finding.evidence.quote}&rdquo;
           </p>
+          {finding.translatedQuote &&
+            finding.translatedQuote.trim().toLowerCase() !==
+              finding.evidence.quote.trim().toLowerCase() && (
+              <p className="mt-1 text-[11px] text-[#64748B]">
+                <span className="font-medium">English Meaning:</span>{" "}
+                {finding.translatedQuote}
+              </p>
+            )}
         </div>
       ) : (
         <p className="text-xs text-[#64748B]">
@@ -149,10 +161,18 @@ export function AnalysisView({
   projectOverview,
   findings,
   verificationSummary,
+  originalRequest,
+  languageAnalysis,
 }: AnalysisViewProps) {
   const [activeFilter, setActiveFilter] = React.useState<"all" | FindingStatus>(
     "all"
   );
+
+  const detectedLanguage = React.useMemo(() => {
+    if (languageAnalysis) return languageAnalysis;
+    if (originalRequest) return detectClientRequestLanguage(originalRequest);
+    return null;
+  }, [languageAnalysis, originalRequest]);
 
   const confirmed = findings.filter((f) => f.status === "confirmed");
   const unclear = findings.filter((f) => f.status === "unclear");
@@ -178,20 +198,36 @@ export function AnalysisView({
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Requirement Overview</CardTitle>
-            {flaggedCount > 0 ? (
-              <Badge variant="flagged">
-                <ShieldAlert className="h-3.5 w-3.5" />
-                {flaggedCount} Flagged for Review
-              </Badge>
-            ) : (
-              <Badge variant="confirmed">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Quotes Verified
-              </Badge>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {detectedLanguage && (
+                <Badge
+                  variant={detectedLanguage.supported ? "info" : "flagged"}
+                >
+                  <Globe className="h-3 w-3" />
+                  {detectedLanguage.detectedLanguage}
+                </Badge>
+              )}
+              {flaggedCount > 0 ? (
+                <Badge variant="flagged">
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  {flaggedCount} Flagged for Review
+                </Badge>
+              ) : (
+                <Badge variant="confirmed">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Quotes Verified
+                </Badge>
+              )}
+            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-2.5">
+          {detectedLanguage && !detectedLanguage.supported && (
+            <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              {detectedLanguage.warningMessage ||
+                "Input language could not be confidently identified as English, Hindi, or Marathi. Original text is preserved."}
+            </p>
+          )}
           <p className="text-sm leading-relaxed text-[#1E293B]">
             {projectOverview}
           </p>

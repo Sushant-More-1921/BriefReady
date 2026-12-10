@@ -20,6 +20,7 @@ import { QuestionsView } from "@/components/analysis/QuestionsView";
 import { BriefEditor } from "@/components/brief-editor/BriefEditor";
 import { ChecklistManager } from "@/components/checklist/ChecklistManager";
 import { CollaborationDashboard } from "@/components/collaboration/CollaborationDashboard";
+import { IntelligenceDashboard } from "@/components/intelligence/IntelligenceDashboard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
@@ -37,7 +38,8 @@ export type WorkspaceTab =
   | "questions"
   | "checklist"
   | "collaboration"
-  | "versions";
+  | "versions"
+  | "intelligence";
 
 interface ProjectWorkspaceClientProps {
   projectId: string;
@@ -272,6 +274,11 @@ export function ProjectWorkspaceClient({
       label: "Versions & Scope",
       href: `/dashboard/projects/${project.id}/versions`,
       count: project.analyses.length,
+    },
+    {
+      key: "intelligence",
+      label: "Intelligence",
+      href: `/dashboard/projects/${project.id}/intelligence`,
     },
   ];
 
@@ -615,6 +622,14 @@ export function ProjectWorkspaceClient({
               })
               .catch(() => {});
           }}
+        />
+      )}
+
+      {activeTab === "intelligence" && (
+        <IntelligenceDashboard
+          key={`${project.id}-${activeAnalysis?.id ?? "none"}`}
+          projectId={project.id}
+          analysisId={activeAnalysis?.id}
         />
       )}
     </div>

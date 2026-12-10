@@ -1,3 +1,5 @@
+import type { LanguageDetectionResult } from "./intelligence";
+
 export type FindingCategory =
   | "objective"
   | "deliverable"
@@ -49,6 +51,7 @@ export interface RawFinding {
   clarificationNote?: string | null;
   importanceReason?: string | null;
   evidence: FindingEvidence | null;
+  translatedQuote?: string | null;
   priority: PriorityLevel;
 }
 
@@ -121,4 +124,5 @@ export interface ValidatedAnalysisResult {
   verificationSummary: VerificationSummary;
   modelUsed: string;
   analyzedAt: string;
+  languageAnalysis?: LanguageDetectionResult;
 }

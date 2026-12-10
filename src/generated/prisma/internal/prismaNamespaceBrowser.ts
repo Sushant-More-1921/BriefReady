@@ -62,7 +62,12 @@ export const ModelName = {
   RequestVersion: 'RequestVersion',
   BriefVersion: 'BriefVersion',
   VersionComparison: 'VersionComparison',
-  ScopeChange: 'ScopeChange'
+  ScopeChange: 'ScopeChange',
+  LanguageAnalysis: 'LanguageAnalysis',
+  RequirementConflict: 'RequirementConflict',
+  ProjectRisk: 'ProjectRisk',
+  DefinitionOfDone: 'DefinitionOfDone',
+  DoDItem: 'DoDItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -280,6 +285,96 @@ export const ScopeChangeScalarFieldEnum = {
 } as const
 
 export type ScopeChangeScalarFieldEnum = (typeof ScopeChangeScalarFieldEnum)[keyof typeof ScopeChangeScalarFieldEnum]
+
+
+export const LanguageAnalysisScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  detectedLanguage: 'detectedLanguage',
+  primaryLanguage: 'primaryLanguage',
+  secondaryLanguage: 'secondaryLanguage',
+  isMixedLanguage: 'isMixedLanguage',
+  supported: 'supported',
+  confidence: 'confidence',
+  analysisStatus: 'analysisStatus',
+  warningMessage: 'warningMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LanguageAnalysisScalarFieldEnum = (typeof LanguageAnalysisScalarFieldEnum)[keyof typeof LanguageAnalysisScalarFieldEnum]
+
+
+export const RequirementConflictScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  requirementAId: 'requirementAId',
+  requirementATitle: 'requirementATitle',
+  requirementAQuote: 'requirementAQuote',
+  requirementBId: 'requirementBId',
+  requirementBTitle: 'requirementBTitle',
+  requirementBQuote: 'requirementBQuote',
+  explanation: 'explanation',
+  severity: 'severity',
+  clarificationQuestion: 'clarificationQuestion',
+  status: 'status',
+  resolutionNote: 'resolutionNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RequirementConflictScalarFieldEnum = (typeof RequirementConflictScalarFieldEnum)[keyof typeof RequirementConflictScalarFieldEnum]
+
+
+export const ProjectRiskScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  title: 'title',
+  description: 'description',
+  relatedFindingId: 'relatedFindingId',
+  relatedRequirement: 'relatedRequirement',
+  evidenceOrReason: 'evidenceOrReason',
+  riskLevel: 'riskLevel',
+  mitigation: 'mitigation',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProjectRiskScalarFieldEnum = (typeof ProjectRiskScalarFieldEnum)[keyof typeof ProjectRiskScalarFieldEnum]
+
+
+export const DefinitionOfDoneScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  title: 'title',
+  summary: 'summary',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DefinitionOfDoneScalarFieldEnum = (typeof DefinitionOfDoneScalarFieldEnum)[keyof typeof DefinitionOfDoneScalarFieldEnum]
+
+
+export const DoDItemScalarFieldEnum = {
+  id: 'id',
+  definitionOfDoneId: 'definitionOfDoneId',
+  projectId: 'projectId',
+  sourceFindingId: 'sourceFindingId',
+  relatedRequirement: 'relatedRequirement',
+  criterion: 'criterion',
+  needsClarification: 'needsClarification',
+  status: 'status',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DoDItemScalarFieldEnum = (typeof DoDItemScalarFieldEnum)[keyof typeof DoDItemScalarFieldEnum]
 
 
 export const SortOrder = {

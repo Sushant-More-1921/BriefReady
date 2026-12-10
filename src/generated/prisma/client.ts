@@ -101,3 +101,28 @@ export type VersionComparison = Prisma.VersionComparisonModel
  * 
  */
 export type ScopeChange = Prisma.ScopeChangeModel
+/**
+ * Model LanguageAnalysis
+ * 
+ */
+export type LanguageAnalysis = Prisma.LanguageAnalysisModel
+/**
+ * Model RequirementConflict
+ * 
+ */
+export type RequirementConflict = Prisma.RequirementConflictModel
+/**
+ * Model ProjectRisk
+ * 
+ */
+export type ProjectRisk = Prisma.ProjectRiskModel
+/**
+ * Model DefinitionOfDone
+ * 
+ */
+export type DefinitionOfDone = Prisma.DefinitionOfDoneModel
+/**
+ * Model DoDItem
+ * 
+ */
+export type DoDItem = Prisma.DoDItemModel
