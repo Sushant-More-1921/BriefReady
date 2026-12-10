@@ -561,10 +561,6 @@ export type SharedBriefUncheckedUpdateManyWithoutAnalysisNestedInput = {
   deleteMany?: Prisma.SharedBriefScalarWhereInput | Prisma.SharedBriefScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type SharedBriefCreateNestedOneWithoutClientResponsesInput = {
   create?: Prisma.XOR<Prisma.SharedBriefCreateWithoutClientResponsesInput, Prisma.SharedBriefUncheckedCreateWithoutClientResponsesInput>
   connectOrCreate?: Prisma.SharedBriefCreateOrConnectWithoutClientResponsesInput

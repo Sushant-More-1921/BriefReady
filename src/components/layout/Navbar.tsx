@@ -2,15 +2,30 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, Plus, UserCheck, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogIn, LogOut, Menu, Plus, UserCheck, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  restoreOrInitWorkspaceSession,
-  setStoredWorkspaceUser,
-} from "@/lib/security/workspace-storage";
+  getWorkspaceCache,
+  invalidateWorkspaceCache,
+  setWorkspaceCache,
+} from "@/lib/cache/workspace-cache";
+import { setAppUsageMode } from "@/lib/guest/storage";
+
+interface AuthSessionUser {
+  id: string;
+  email: string;
+  fullName: string;
+  supabaseUserId?: string | null;
+  createdAt?: string;
+}
+
+interface CachedSessionState {
+  user: AuthSessionUser | null;
+}
 
 export function Navbar() {
   const pathname = usePathname();
@@ -33,55 +48,196 @@ export function Navbar() {
 }
 
 function OwnerNavbar({ pathname }: { pathname: string }) {
-  const [userEmail, setUserEmail] = React.useState<string | null>(null);
-  const [showWorkspaceModal, setShowWorkspaceModal] = React.useState(false);
+  const router = useRouter();
+  const cachedSession = getWorkspaceCache<CachedSessionState>("auth:session");
+  const [authUser, setAuthUser] = React.useState<AuthSessionUser | null>(
+    cachedSession?.user ?? null
+  );
+  const [sessionLoaded, setSessionLoaded] = React.useState(
+    Boolean(cachedSession)
+  );
+  const [showProfileModal, setShowProfileModal] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const [emailInput, setEmailInput] = React.useState("");
-  const [switching, setSwitching] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const [profileNameDraft, setProfileNameDraft] = React.useState(
+    cachedSession?.user?.fullName ?? ""
+  );
+  const [profileCreatedAt, setProfileCreatedAt] = React.useState<string | null>(
+    null
+  );
+  const [savingProfile, setSavingProfile] = React.useState(false);
+  const [signingOut, setSigningOut] = React.useState(false);
+  const [showPasswordSection, setShowPasswordSection] = React.useState(false);
+  const [currentPassword, setCurrentPassword] = React.useState("");
+  const [newPassword, setNewPassword] = React.useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = React.useState("");
+  const [changingPassword, setChangingPassword] = React.useState(false);
+  const [profileFeedback, setProfileFeedback] = React.useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   React.useEffect(() => {
+    const existingCache = getWorkspaceCache<CachedSessionState>("auth:session");
+    if (existingCache) {
+      return;
+    }
+
     let active = true;
-    restoreOrInitWorkspaceSession()
-      .then((result) => {
-        if (active && result.ok && result.user?.email) {
-          setUserEmail(result.user.email);
+    fetch("/api/auth/session")
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active) return;
+        if (json?.success && json.data?.authenticated && json.data?.user) {
+          const u = json.data.user as AuthSessionUser;
+          setWorkspaceCache<CachedSessionState>("auth:session", { user: u });
+          setAuthUser(u);
+          setProfileNameDraft(u.fullName || "BriefReady User");
+          setAppUsageMode("authenticated");
+        } else {
+          setWorkspaceCache<CachedSessionState>("auth:session", { user: null });
+          setAuthUser(null);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setSessionLoaded(true);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname]);
 
-  const handleSwitchWorkspace = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput.trim()) return;
-    setSwitching(true);
-    setError(null);
+  const openProfileModal = async () => {
+    setProfileFeedback(null);
+    setShowPasswordSection(false);
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setShowProfileModal(true);
     try {
-      const res = await fetch("/api/auth/session", {
-        method: "POST",
+      const res = await fetch("/api/auth/profile");
+      const json = await res.json();
+      if (res.ok && json.success && json.data?.profile) {
+        setProfileNameDraft(json.data.profile.fullName);
+        setProfileCreatedAt(json.data.profile.createdAt);
+      }
+    } catch {
+      // Non-fatal
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (profileNameDraft.trim().length < 2) {
+      setProfileFeedback({
+        type: "error",
+        text: "Full name must be at least 2 characters.",
+      });
+      return;
+    }
+    setSavingProfile(true);
+    setProfileFeedback(null);
+    try {
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: emailInput.trim() }),
+        body: JSON.stringify({ fullName: profileNameDraft.trim() }),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        throw new Error(json?.error?.message || "Could not switch workspace.");
+        throw new Error(json?.error?.message || "Failed to update profile.");
       }
-      if (json.data?.user?.id && json.data?.user?.email) {
-        setStoredWorkspaceUser(json.data.user);
-      }
-      setUserEmail(json.data.user.email);
-      setShowWorkspaceModal(false);
-      setEmailInput("");
-      window.location.reload();
+      setAuthUser((prev) => {
+        const nextUser = prev
+          ? { ...prev, fullName: json.data.profile.fullName }
+          : null;
+        setWorkspaceCache<CachedSessionState>("auth:session", {
+          user: nextUser,
+        });
+        return nextUser;
+      });
+      setProfileFeedback({
+        type: "success",
+        text: "Profile updated.",
+      });
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to switch workspace."
-      );
+      setProfileFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to update profile.",
+      });
     } finally {
-      setSwitching(false);
+      setSavingProfile(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    if (!currentPassword) {
+      setProfileFeedback({
+        type: "error",
+        text: "Please enter your current password.",
+      });
+      return;
+    }
+    if (newPassword.length < 6) {
+      setProfileFeedback({
+        type: "error",
+        text: "New password must be at least 6 characters.",
+      });
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setProfileFeedback({
+        type: "error",
+        text: "New passwords do not match.",
+      });
+      return;
+    }
+    setChangingPassword(true);
+    setProfileFeedback(null);
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          confirmNewPassword,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json?.error?.message || "Failed to update password.");
+      }
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+      setShowPasswordSection(false);
+      setProfileFeedback({
+        type: "success",
+        text: "Password updated successfully.",
+      });
+    } catch (err) {
+      setProfileFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to update password.",
+      });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/signout", { method: "POST" });
+      invalidateWorkspaceCache("");
+      setAppUsageMode("guest");
+      setAuthUser(null);
+      setShowProfileModal(false);
+      router.push("/");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -124,16 +280,32 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            {userEmail && (
+            {!sessionLoaded ? (
+              <div className="hidden md:flex items-center gap-2">
+                <div className="h-7 w-28 rounded-md bg-slate-100 animate-pulse" />
+              </div>
+            ) : authUser ? (
               <button
                 type="button"
-                onClick={() => setShowWorkspaceModal(true)}
-                className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs text-[#64748B] hover:text-[#1E293B] cursor-pointer"
-                title="Switch workspace email"
+                onClick={() => void openProfileModal()}
+                className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs text-[#1E293B] hover:bg-slate-100 cursor-pointer"
+                title="View profile and account settings"
               >
                 <UserCheck className="h-3.5 w-3.5 text-[#2563EB]" />
-                <span className="max-w-[160px] truncate">{userEmail}</span>
+                <span className="max-w-[150px] truncate">
+                  {authUser.fullName || authUser.email}
+                </span>
               </button>
+            ) : (
+              <div className="hidden md:flex items-center gap-2">
+                <Badge variant="outline">Guest Mode</Badge>
+                <Link href="/auth">
+                  <Button variant="outline" size="sm">
+                    <LogIn className="h-3.5 w-3.5" />
+                    Sign In
+                  </Button>
+                </Link>
+              </div>
             )}
 
             <Link href="/dashboard/new" className="hidden sm:inline-flex">
@@ -177,63 +349,185 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
                 </Link>
               );
             })}
-            {userEmail && (
+            {authUser ? (
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  setShowWorkspaceModal(true);
+                  void openProfileModal();
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-[#64748B] hover:bg-[#F8FAFC]"
+                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-[#1E293B] hover:bg-[#F8FAFC]"
               >
                 <UserCheck className="h-3.5 w-3.5 text-[#2563EB]" />
-                <span className="truncate">{userEmail}</span>
+                <span className="truncate">
+                  {authUser.fullName || authUser.email}
+                </span>
               </button>
+            ) : (
+              <Link
+                href="/auth"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-[#2563EB] hover:bg-[#F8FAFC]"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                Sign In (Currently Guest Mode)
+              </Link>
             )}
           </div>
         )}
       </header>
 
-      {showWorkspaceModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+      {showProfileModal && authUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="w-full max-w-md rounded-xl border border-[#E2E8F0] bg-white p-6 space-y-4">
-            <div className="flex items-start gap-2.5">
-              <BrandLogo variant="icon" size="sm" className="mt-0.5" />
-              <div>
-                <h3 className="text-base font-semibold text-[#1E293B]">
-                  Workspace Identity
-                </h3>
-                <p className="mt-1 text-xs text-[#64748B]">
-                  Enter your email to open or create an email-backed workspace.
-                </p>
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="flex items-start gap-2.5">
+                <BrandLogo variant="icon" size="sm" className="mt-0.5" />
+                <div>
+                  <h3 className="text-base font-semibold text-[#1E293B]">
+                    Account Profile
+                  </h3>
+                  <p className="text-xs text-[#64748B]">
+                    {authUser.supabaseUserId
+                      ? "Authenticated via Supabase Auth"
+                      : "Authenticated Account"}
+                  </p>
+                </div>
               </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowProfileModal(false)}
+                aria-label="Close profile dialog"
+              >
+                <X className="h-4 w-4" />
+              </Button>
             </div>
-            <form onSubmit={handleSwitchWorkspace} className="space-y-3">
-              <Input
-                type="email"
-                required
-                placeholder="you@company.com"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-              />
-              {error && <p className="text-xs text-red-600">{error}</p>}
-              <div className="flex justify-end gap-2">
+
+            <form onSubmit={handleSaveProfile} className="space-y-3">
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-[#64748B]">
+                  Full Name
+                </label>
+                <Input
+                  value={profileNameDraft}
+                  onChange={(e) => setProfileNameDraft(e.target.value)}
+                  disabled={savingProfile}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-[#64748B]">
+                  Email Address
+                </label>
+                <Input value={authUser.email} readOnly className="bg-[#F8FAFC]" />
+              </div>
+
+              {profileCreatedAt && (
+                <p className="text-xs text-[#64748B]">
+                  Account created:{" "}
+                  {new Date(profileCreatedAt).toLocaleDateString()}
+                </p>
+              )}
+
+              <div className="border-t border-[#E2E8F0] pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowPasswordSection((prev) => !prev)}
+                  className="text-xs font-medium text-[#2563EB] hover:underline cursor-pointer"
+                >
+                  {showPasswordSection
+                    ? "Hide Change Password"
+                    : "Change Password"}
+                </button>
+
+                {showPasswordSection && (
+                  <div className="mt-2.5 space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                    <Input
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      placeholder="Current password"
+                      disabled={changingPassword}
+                    />
+                    <Input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="New password (min 6 chars)"
+                      disabled={changingPassword}
+                    />
+                    <Input
+                      type="password"
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      placeholder="Confirm new password"
+                      disabled={changingPassword}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void handleChangePassword()}
+                      disabled={changingPassword}
+                      className="w-full"
+                    >
+                      {changingPassword
+                        ? "Updating Password..."
+                        : "Save New Password"}
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {profileFeedback && (
+                <p
+                  className={`rounded-md border px-3 py-1.5 text-xs ${
+                    profileFeedback.type === "success"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border-red-200 bg-red-50 text-red-800"
+                  }`}
+                >
+                  {profileFeedback.text}
+                </p>
+              )}
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0]">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
-                  onClick={() => setShowWorkspaceModal(false)}
+                  onClick={() => void handleSignOut()}
+                  disabled={signingOut}
+                  className="text-red-600 hover:bg-red-50 hover:text-red-700"
                 >
-                  Cancel
+                  <LogOut className="h-3.5 w-3.5" />
+                  {signingOut ? "Signing out..." : "Sign Out"}
                 </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="sm"
-                  disabled={switching}
-                >
-                  {switching ? "Switching..." : "Switch"}
-                </Button>
+
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowProfileModal(false)}
+                  >
+                    Close
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    disabled={savingProfile}
+                  >
+                    {savingProfile ? "Saving..." : "Update Profile"}
+                  </Button>
+                </div>
               </div>
             </form>
           </div>

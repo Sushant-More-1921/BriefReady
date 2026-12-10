@@ -3,12 +3,16 @@ import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 
 export const SESSION_COOKIE_NAME = "briefready_session";
+export const SB_ACCESS_COOKIE_NAME = "briefready_sb_access";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
 export interface SessionPayload {
   userId: string;
   email: string;
   issuedAt: number;
+  authMode?: "authenticated" | "workspace";
+  supabaseUserId?: string;
+  fullName?: string;
 }
 
 function getSigningSecret(): string {
@@ -75,6 +79,15 @@ export function verifySessionToken(
         userId: parsed.userId,
         email: parsed.email,
         issuedAt: parsed.issuedAt,
+        ...(parsed.authMode === "authenticated" || parsed.authMode === "workspace"
+          ? { authMode: parsed.authMode }
+          : {}),
+        ...(typeof parsed.supabaseUserId === "string"
+          ? { supabaseUserId: parsed.supabaseUserId }
+          : {}),
+        ...(typeof parsed.fullName === "string"
+          ? { fullName: parsed.fullName }
+          : {}),
       };
     }
     return null;
@@ -125,5 +138,39 @@ export function attachSessionCookie(
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
+  });
+}
+
+export function attachSupabaseAccessCookie(
+  res: NextResponse,
+  accessToken: string
+): void {
+  res.cookies.set(SB_ACCESS_COOKIE_NAME, accessToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  });
+}
+
+export function getSupabaseAccessTokenFromRequest(req: Request): string | null {
+  return parseCookieHeader(req.headers.get("cookie"), SB_ACCESS_COOKIE_NAME);
+}
+
+export function clearSessionCookies(res: NextResponse): void {
+  res.cookies.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+  res.cookies.set(SB_ACCESS_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
   });
 }

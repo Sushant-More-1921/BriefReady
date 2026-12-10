@@ -36,7 +36,7 @@ export function isDatabaseConfigured(): boolean {
   );
 }
 
-const PRISMA_SCHEMA_VERSION = 3;
+const PRISMA_SCHEMA_VERSION = 5;
 
 const globalForPrisma = globalThis as unknown as {
   __briefreadyPrisma?: PrismaClient;

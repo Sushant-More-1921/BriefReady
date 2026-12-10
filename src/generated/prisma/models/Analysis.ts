@@ -583,10 +583,6 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type AnalysisCreateNestedOneWithoutSharedBriefsInput = {
   create?: Prisma.XOR<Prisma.AnalysisCreateWithoutSharedBriefsInput, Prisma.AnalysisUncheckedCreateWithoutSharedBriefsInput>
   connectOrCreate?: Prisma.AnalysisCreateOrConnectWithoutSharedBriefsInput

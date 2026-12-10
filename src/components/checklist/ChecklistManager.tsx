@@ -4,17 +4,21 @@ import * as React from "react";
 import { Check, Copy, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { patchGuestChecklist } from "@/lib/guest/storage";
+import type { ChecklistPatchInput } from "@/lib/projects/repository";
 import type { ChecklistItemDTO } from "@/types/project";
 
 interface ChecklistManagerProps {
   projectId: string;
   initialItems: ChecklistItemDTO[];
+  isGuestMode?: boolean;
   onUpdated?: (items: ChecklistItemDTO[]) => void;
 }
 
 export function ChecklistManager({
   projectId,
   initialItems,
+  isGuestMode = false,
   onUpdated,
 }: ChecklistManagerProps) {
   const [items, setItems] = React.useState<ChecklistItemDTO[]>(initialItems);
@@ -30,7 +34,17 @@ export function ChecklistManager({
   const percentage =
     total === 0 ? 0 : Math.round((completedCount / total) * 100);
 
-  const patchChecklist = async (payload: unknown) => {
+  const patchChecklist = async (payload: ChecklistPatchInput) => {
+    if (isGuestMode) {
+      const updated = patchGuestChecklist(projectId, payload);
+      if (!updated) {
+        throw new Error("Could not update local checklist.");
+      }
+      setItems(updated);
+      onUpdated?.(updated);
+      return;
+    }
+
     const res = await fetch(`/api/projects/${projectId}/checklist`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },

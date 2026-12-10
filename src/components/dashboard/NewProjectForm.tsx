@@ -11,6 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
 import {
+  getWorkspaceCache,
+  invalidateWorkspaceCache,
+  setWorkspaceCache,
+} from "@/lib/cache/workspace-cache";
+import { createGuestProject, setAppUsageMode } from "@/lib/guest/storage";
+import {
   MAX_PROJECT_NAME_LENGTH,
   MAX_REQUEST_LENGTH,
   MIN_REQUEST_LENGTH,
@@ -56,6 +62,41 @@ export function NewProjectForm() {
     setError(null);
 
     try {
+      const cachedAuth = getWorkspaceCache<{ user: unknown | null }>(
+        "auth:session"
+      );
+
+      const createAsGuest = async () => {
+        setAppUsageMode("guest");
+        const analyzeRes = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            projectName: trimmedName,
+            originalRequest: trimmedRequest,
+          }),
+        });
+        const analyzeJson = await analyzeRes.json();
+        if (!analyzeRes.ok || !analyzeJson.success) {
+          throw new Error(
+            analyzeJson?.error?.message || "Failed to analyze client request."
+          );
+        }
+        const guestProject = createGuestProject({
+          name: trimmedName,
+          originalRequest: trimmedRequest,
+          analysis: analyzeJson.data as ValidatedAnalysisResult,
+        });
+        invalidateWorkspaceCache("dashboard:");
+        setWorkspaceCache(`project:${guestProject.id}`, guestProject);
+        router.push(`/dashboard/projects/${guestProject.id}`);
+      };
+
+      if (cachedAuth && cachedAuth.user === null) {
+        await createAsGuest();
+        return;
+      }
+
       const res = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -65,6 +106,12 @@ export function NewProjectForm() {
           runAnalysis: true,
         }),
       });
+
+      if (res.status === 401) {
+        await createAsGuest();
+        return;
+      }
+
       const json = await res.json();
       if (!res.ok || !json.success) {
         throw new Error(
@@ -72,6 +119,8 @@ export function NewProjectForm() {
         );
       }
 
+      invalidateWorkspaceCache("dashboard:");
+      setWorkspaceCache(`project:${json.data.project.id}`, json.data.project);
       router.push(`/dashboard/projects/${json.data.project.id}`);
     } catch (err) {
       setError(

@@ -12,7 +12,6 @@ import {
 } from "@/lib/security/request";
 import {
   attachSessionCookie,
-  getSessionFromRequest,
   type SessionPayload,
 } from "@/lib/security/session";
 import { CreateProjectInputSchema } from "@/lib/validators/analysis.schema";
@@ -33,15 +32,18 @@ export async function POST(req: Request) {
   const rateLimited = enforceRateLimit(req, "projects:create", 12, 60_000);
   if (rateLimited) return rateLimited;
 
+  const auth = requireSession(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
   try {
     const parsed = await readValidatedJson(req, CreateProjectInputSchema);
     if ("errorResponse" in parsed) return parsed.errorResponse;
 
-    const existingSession = getSessionFromRequest(req);
+    const existingSession = auth.session;
     const [user, analysis] = await Promise.all([
       findOrCreateWorkspaceUser({
-        userId: existingSession?.userId,
-        email: existingSession?.email,
+        userId: existingSession.userId,
+        email: existingSession.email,
       }),
       parsed.data.runAnalysis
         ? analyzeClientRequest({

@@ -109,6 +109,11 @@ export async function listProjectsForUser(
       analyses: {
         orderBy: { version: "desc" },
         take: 1,
+        select: {
+          version: true,
+          findings: true,
+          questions: true,
+        },
       },
       checklistItems: {
         select: { completed: true },

@@ -7,6 +7,7 @@ import {
   GeminiRateLimitError,
   GeminiTimeoutError,
 } from "@/lib/ai/gemini";
+import { SupabaseAuthConfigError } from "@/lib/auth/supabase";
 import {
   CollaborationTargetNotFoundError,
   DuplicateSubmissionError,
@@ -79,6 +80,10 @@ export function handleRouteError(error: unknown): NextResponse {
 
   if (error instanceof CollaborationTargetNotFoundError) {
     return apiError("NOT_FOUND", error.message, 404);
+  }
+
+  if (error instanceof SupabaseAuthConfigError) {
+    return apiError("SUPABASE_AUTH_NOT_CONFIGURED", error.message, 503);
   }
 
   if (error instanceof DatabaseConfigError) {

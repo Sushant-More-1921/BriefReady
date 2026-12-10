@@ -14,12 +14,14 @@ import { ShareBriefPanel } from "@/components/collaboration/ShareBriefPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
+import { saveGuestBrief } from "@/lib/guest/storage";
 import type { ProjectBrief } from "@/types/analysis";
 
 interface BriefEditorProps {
   projectId: string;
   analysisId: string;
   initialBrief: ProjectBrief;
+  isGuestMode?: boolean;
   onSaved?: (brief: ProjectBrief) => void;
 }
 
@@ -105,6 +107,7 @@ export function BriefEditor({
   projectId,
   analysisId,
   initialBrief,
+  isGuestMode = false,
   onSaved,
 }: BriefEditorProps) {
   const storageKey = getDraftStorageKey(projectId, analysisId);
@@ -217,6 +220,23 @@ export function BriefEditor({
           .filter(Boolean),
       };
 
+      if (isGuestMode) {
+        const updatedAnalysis = saveGuestBrief(projectId, cleaned);
+        if (!updatedAnalysis) {
+          throw new Error("Could not save brief to local guest storage.");
+        }
+        if (typeof window !== "undefined") {
+          window.sessionStorage.removeItem(storageKey);
+        }
+        setBrief(updatedAnalysis.brief);
+        onSaved?.(updatedAnalysis.brief);
+        setStatusMessage({
+          type: "success",
+          text: "Brief saved locally.",
+        });
+        return;
+      }
+
       const res = await fetch(`/api/projects/${projectId}/brief`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -270,15 +290,17 @@ export function BriefEditor({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setShowSharePanel((v) => !v)}
-          >
-            <Share2 className="h-3.5 w-3.5" />
-            Share Brief
-          </Button>
+          {!isGuestMode && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowSharePanel((v) => !v)}
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              Share Brief
+            </Button>
+          )}
           <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
             {copied ? (
               <>

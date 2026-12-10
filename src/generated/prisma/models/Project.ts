@@ -29,6 +29,8 @@ export type ProjectMinAggregateOutputType = {
   userId: string | null
   name: string | null
   originalRequest: string | null
+  migrationSourceId: string | null
+  migratedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -38,6 +40,8 @@ export type ProjectMaxAggregateOutputType = {
   userId: string | null
   name: string | null
   originalRequest: string | null
+  migrationSourceId: string | null
+  migratedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,6 +51,8 @@ export type ProjectCountAggregateOutputType = {
   userId: number
   name: number
   originalRequest: number
+  migrationSourceId: number
+  migratedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -58,6 +64,8 @@ export type ProjectMinAggregateInputType = {
   userId?: true
   name?: true
   originalRequest?: true
+  migrationSourceId?: true
+  migratedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -67,6 +75,8 @@ export type ProjectMaxAggregateInputType = {
   userId?: true
   name?: true
   originalRequest?: true
+  migrationSourceId?: true
+  migratedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -76,6 +86,8 @@ export type ProjectCountAggregateInputType = {
   userId?: true
   name?: true
   originalRequest?: true
+  migrationSourceId?: true
+  migratedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -158,6 +170,8 @@ export type ProjectGroupByOutputType = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId: string | null
+  migratedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ProjectCountAggregateOutputType | null
@@ -188,6 +202,8 @@ export type ProjectWhereInput = {
   userId?: Prisma.StringFilter<"Project"> | string
   name?: Prisma.StringFilter<"Project"> | string
   originalRequest?: Prisma.StringFilter<"Project"> | string
+  migrationSourceId?: Prisma.StringNullableFilter<"Project"> | string | null
+  migratedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -213,6 +229,8 @@ export type ProjectOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   originalRequest?: Prisma.SortOrder
+  migrationSourceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  migratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -235,12 +253,15 @@ export type ProjectOrderByWithRelationInput = {
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  userId_migrationSourceId?: Prisma.ProjectUserIdMigrationSourceIdCompoundUniqueInput
   AND?: Prisma.ProjectWhereInput | Prisma.ProjectWhereInput[]
   OR?: Prisma.ProjectWhereInput[]
   NOT?: Prisma.ProjectWhereInput | Prisma.ProjectWhereInput[]
   userId?: Prisma.StringFilter<"Project"> | string
   name?: Prisma.StringFilter<"Project"> | string
   originalRequest?: Prisma.StringFilter<"Project"> | string
+  migrationSourceId?: Prisma.StringNullableFilter<"Project"> | string | null
+  migratedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -259,13 +280,15 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   projectRisks?: Prisma.ProjectRiskListRelationFilter
   definitionsOfDone?: Prisma.DefinitionOfDoneListRelationFilter
   dodItems?: Prisma.DoDItemListRelationFilter
-}, "id">
+}, "id" | "userId_migrationSourceId">
 
 export type ProjectOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   originalRequest?: Prisma.SortOrder
+  migrationSourceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  migratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProjectCountOrderByAggregateInput
@@ -281,6 +304,8 @@ export type ProjectScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"Project"> | string
   name?: Prisma.StringWithAggregatesFilter<"Project"> | string
   originalRequest?: Prisma.StringWithAggregatesFilter<"Project"> | string
+  migrationSourceId?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  migratedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
 }
@@ -289,6 +314,8 @@ export type ProjectCreateInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -314,6 +341,8 @@ export type ProjectUncheckedCreateInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -337,6 +366,8 @@ export type ProjectUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -362,6 +393,8 @@ export type ProjectUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -386,6 +419,8 @@ export type ProjectCreateManyInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -394,6 +429,8 @@ export type ProjectUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -403,6 +440,8 @@ export type ProjectUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -417,11 +456,18 @@ export type ProjectOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type ProjectUserIdMigrationSourceIdCompoundUniqueInput = {
+  userId: string
+  migrationSourceId: string
+}
+
 export type ProjectCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   originalRequest?: Prisma.SortOrder
+  migrationSourceId?: Prisma.SortOrder
+  migratedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -431,6 +477,8 @@ export type ProjectMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   originalRequest?: Prisma.SortOrder
+  migrationSourceId?: Prisma.SortOrder
+  migratedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -440,6 +488,8 @@ export type ProjectMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   originalRequest?: Prisma.SortOrder
+  migrationSourceId?: Prisma.SortOrder
+  migratedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -489,6 +539,10 @@ export type ProjectUncheckedUpdateManyWithoutUserNestedInput = {
   update?: Prisma.ProjectUpdateWithWhereUniqueWithoutUserInput | Prisma.ProjectUpdateWithWhereUniqueWithoutUserInput[]
   updateMany?: Prisma.ProjectUpdateManyWithWhereWithoutUserInput | Prisma.ProjectUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.ProjectScalarWhereInput | Prisma.ProjectScalarWhereInput[]
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type ProjectCreateNestedOneWithoutAnalysesInput = {
@@ -705,6 +759,8 @@ export type ProjectCreateWithoutUserInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisCreateNestedManyWithoutProjectInput
@@ -728,6 +784,8 @@ export type ProjectUncheckedCreateWithoutUserInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -781,6 +839,8 @@ export type ProjectScalarWhereInput = {
   userId?: Prisma.StringFilter<"Project"> | string
   name?: Prisma.StringFilter<"Project"> | string
   originalRequest?: Prisma.StringFilter<"Project"> | string
+  migrationSourceId?: Prisma.StringNullableFilter<"Project"> | string | null
+  migratedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
 }
@@ -789,6 +849,8 @@ export type ProjectCreateWithoutAnalysesInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -813,6 +875,8 @@ export type ProjectUncheckedCreateWithoutAnalysesInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   checklistItems?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutProjectInput
@@ -851,6 +915,8 @@ export type ProjectUpdateWithoutAnalysesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -875,6 +941,8 @@ export type ProjectUncheckedUpdateWithoutAnalysesInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checklistItems?: Prisma.ChecklistItemUncheckedUpdateManyWithoutProjectNestedInput
@@ -897,6 +965,8 @@ export type ProjectCreateWithoutChecklistItemsInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -921,6 +991,8 @@ export type ProjectUncheckedCreateWithoutChecklistItemsInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -959,6 +1031,8 @@ export type ProjectUpdateWithoutChecklistItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -983,6 +1057,8 @@ export type ProjectUncheckedUpdateWithoutChecklistItemsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1005,6 +1081,8 @@ export type ProjectCreateWithoutSharedBriefsInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -1029,6 +1107,8 @@ export type ProjectUncheckedCreateWithoutSharedBriefsInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -1067,6 +1147,8 @@ export type ProjectUpdateWithoutSharedBriefsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1091,6 +1173,8 @@ export type ProjectUncheckedUpdateWithoutSharedBriefsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1113,6 +1197,8 @@ export type ProjectCreateWithoutClientResponsesInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -1137,6 +1223,8 @@ export type ProjectUncheckedCreateWithoutClientResponsesInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -1175,6 +1263,8 @@ export type ProjectUpdateWithoutClientResponsesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1199,6 +1289,8 @@ export type ProjectUncheckedUpdateWithoutClientResponsesInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1221,6 +1313,8 @@ export type ProjectCreateWithoutRequirementApprovalsInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -1245,6 +1339,8 @@ export type ProjectUncheckedCreateWithoutRequirementApprovalsInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -1283,6 +1379,8 @@ export type ProjectUpdateWithoutRequirementApprovalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1307,6 +1405,8 @@ export type ProjectUncheckedUpdateWithoutRequirementApprovalsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1329,6 +1429,8 @@ export type ProjectCreateWithoutDecisionRecordsInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -1353,6 +1455,8 @@ export type ProjectUncheckedCreateWithoutDecisionRecordsInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -1391,6 +1495,8 @@ export type ProjectUpdateWithoutDecisionRecordsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1415,6 +1521,8 @@ export type ProjectUncheckedUpdateWithoutDecisionRecordsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1437,6 +1545,8 @@ export type ProjectCreateWithoutRequestVersionsInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -1461,6 +1571,8 @@ export type ProjectUncheckedCreateWithoutRequestVersionsInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -1499,6 +1611,8 @@ export type ProjectUpdateWithoutRequestVersionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1523,6 +1637,8 @@ export type ProjectUncheckedUpdateWithoutRequestVersionsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1545,6 +1661,8 @@ export type ProjectCreateWithoutBriefVersionsInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -1569,6 +1687,8 @@ export type ProjectUncheckedCreateWithoutBriefVersionsInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -1607,6 +1727,8 @@ export type ProjectUpdateWithoutBriefVersionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1631,6 +1753,8 @@ export type ProjectUncheckedUpdateWithoutBriefVersionsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1653,6 +1777,8 @@ export type ProjectCreateWithoutVersionComparisonsInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -1677,6 +1803,8 @@ export type ProjectUncheckedCreateWithoutVersionComparisonsInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -1715,6 +1843,8 @@ export type ProjectUpdateWithoutVersionComparisonsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1739,6 +1869,8 @@ export type ProjectUncheckedUpdateWithoutVersionComparisonsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1761,6 +1893,8 @@ export type ProjectCreateWithoutScopeChangesInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -1785,6 +1919,8 @@ export type ProjectUncheckedCreateWithoutScopeChangesInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -1823,6 +1959,8 @@ export type ProjectUpdateWithoutScopeChangesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1847,6 +1985,8 @@ export type ProjectUncheckedUpdateWithoutScopeChangesInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1869,6 +2009,8 @@ export type ProjectCreateWithoutLanguageAnalysesInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -1893,6 +2035,8 @@ export type ProjectUncheckedCreateWithoutLanguageAnalysesInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -1931,6 +2075,8 @@ export type ProjectUpdateWithoutLanguageAnalysesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1955,6 +2101,8 @@ export type ProjectUncheckedUpdateWithoutLanguageAnalysesInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -1977,6 +2125,8 @@ export type ProjectCreateWithoutRequirementConflictsInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -2001,6 +2151,8 @@ export type ProjectUncheckedCreateWithoutRequirementConflictsInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -2039,6 +2191,8 @@ export type ProjectUpdateWithoutRequirementConflictsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -2063,6 +2217,8 @@ export type ProjectUncheckedUpdateWithoutRequirementConflictsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -2085,6 +2241,8 @@ export type ProjectCreateWithoutProjectRisksInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -2109,6 +2267,8 @@ export type ProjectUncheckedCreateWithoutProjectRisksInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -2147,6 +2307,8 @@ export type ProjectUpdateWithoutProjectRisksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -2171,6 +2333,8 @@ export type ProjectUncheckedUpdateWithoutProjectRisksInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -2193,6 +2357,8 @@ export type ProjectCreateWithoutDefinitionsOfDoneInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -2217,6 +2383,8 @@ export type ProjectUncheckedCreateWithoutDefinitionsOfDoneInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -2255,6 +2423,8 @@ export type ProjectUpdateWithoutDefinitionsOfDoneInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -2279,6 +2449,8 @@ export type ProjectUncheckedUpdateWithoutDefinitionsOfDoneInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -2301,6 +2473,8 @@ export type ProjectCreateWithoutDodItemsInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -2325,6 +2499,8 @@ export type ProjectUncheckedCreateWithoutDodItemsInput = {
   userId: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
@@ -2363,6 +2539,8 @@ export type ProjectUpdateWithoutDodItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -2387,6 +2565,8 @@ export type ProjectUncheckedUpdateWithoutDodItemsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -2409,6 +2589,8 @@ export type ProjectCreateManyUserInput = {
   id?: string
   name: string
   originalRequest: string
+  migrationSourceId?: string | null
+  migratedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2417,6 +2599,8 @@ export type ProjectUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUpdateManyWithoutProjectNestedInput
@@ -2440,6 +2624,8 @@ export type ProjectUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
@@ -2463,6 +2649,8 @@ export type ProjectUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  migrationSourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  migratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2629,6 +2817,8 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   userId?: boolean
   name?: boolean
   originalRequest?: boolean
+  migrationSourceId?: boolean
+  migratedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -2655,6 +2845,8 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   userId?: boolean
   name?: boolean
   originalRequest?: boolean
+  migrationSourceId?: boolean
+  migratedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -2665,6 +2857,8 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   userId?: boolean
   name?: boolean
   originalRequest?: boolean
+  migrationSourceId?: boolean
+  migratedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -2675,11 +2869,13 @@ export type ProjectSelectScalar = {
   userId?: boolean
   name?: boolean
   originalRequest?: boolean
+  migrationSourceId?: boolean
+  migratedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "originalRequest" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "originalRequest" | "migrationSourceId" | "migratedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   analyses?: boolean | Prisma.Project$analysesArgs<ExtArgs>
@@ -2731,6 +2927,8 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     userId: string
     name: string
     originalRequest: string
+    migrationSourceId: string | null
+    migratedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["project"]>
@@ -3176,6 +3374,8 @@ export interface ProjectFieldRefs {
   readonly userId: Prisma.FieldRef<"Project", 'String'>
   readonly name: Prisma.FieldRef<"Project", 'String'>
   readonly originalRequest: Prisma.FieldRef<"Project", 'String'>
+  readonly migrationSourceId: Prisma.FieldRef<"Project", 'String'>
+  readonly migratedAt: Prisma.FieldRef<"Project", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Project", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Project", 'DateTime'>
 }

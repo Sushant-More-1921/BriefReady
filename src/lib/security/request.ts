@@ -107,7 +107,23 @@ export function requireSession(
     return {
       errorResponse: apiError(
         "UNAUTHORIZED",
-        "Authentication required. Initialize a workspace session first.",
+        "Authentication required. Sign in to access this resource.",
+        401
+      ),
+    };
+  }
+  return { session };
+}
+
+export function requireAuthenticatedSession(
+  req: Request
+): { session: SessionPayload } | { errorResponse: ReturnType<typeof apiError> } {
+  const session = getSessionFromRequest(req);
+  if (!session || session.authMode !== "authenticated" || !session.userId) {
+    return {
+      errorResponse: apiError(
+        "UNAUTHORIZED",
+        "Authenticated account session required. Please sign in.",
         401
       ),
     };

@@ -1,8 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
   CheckCircle2,
   ClipboardCheck,
   FileText,
@@ -10,7 +8,7 @@ import {
   MessageSquareMore,
   ShieldCheck,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { EntryActions } from "@/components/auth/EntryActions";
 
 export default function LandingPage() {
   return (
@@ -32,19 +30,7 @@ export default function LandingPage() {
               produces an editable brief, clarification questions, and
               deliverables checklist.
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link href="/dashboard/new">
-                <Button variant="primary" size="lg">
-                  Analyze Client Request
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/dashboard">
-                <Button variant="outline" size="lg">
-                  Open Dashboard
-                </Button>
-              </Link>
-            </div>
+            <EntryActions />
           </div>
 
           <div className="lg:col-span-6">

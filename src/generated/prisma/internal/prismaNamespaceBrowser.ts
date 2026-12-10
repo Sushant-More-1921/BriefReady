@@ -89,6 +89,8 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
+  supabaseUserId: 'supabaseUserId',
+  passwordHash: 'passwordHash',
   name: 'name',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -102,6 +104,8 @@ export const ProjectScalarFieldEnum = {
   userId: 'userId',
   name: 'name',
   originalRequest: 'originalRequest',
+  migrationSourceId: 'migrationSourceId',
+  migratedAt: 'migratedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -408,6 +412,14 @@ export const QueryMode = {
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -415,12 +427,4 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

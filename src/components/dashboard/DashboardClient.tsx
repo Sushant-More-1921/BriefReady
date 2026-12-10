@@ -6,19 +6,50 @@ import {
   AlertCircle,
   ArrowRight,
   FolderOpen,
+  LogIn,
   Plus,
   RefreshCw,
   Trash2,
+  UploadCloud,
 } from "lucide-react";
+import { MigrationDialog } from "@/components/auth/MigrationDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { restoreOrInitWorkspaceSession } from "@/lib/security/workspace-storage";
-import type { ProjectSummaryDTO } from "@/types/project";
+import {
+  getWorkspaceCache,
+  invalidateWorkspaceCache,
+  setWorkspaceCache,
+} from "@/lib/cache/workspace-cache";
+import {
+  deleteGuestProject,
+  getGuestProjects,
+  getGuestProjectSummaries,
+  markGuestProjectsAsMigrated,
+  setAppUsageMode,
+} from "@/lib/guest/storage";
+import type { ProjectDetailDTO, ProjectSummaryDTO } from "@/types/project";
+
+interface CachedDashboardState {
+  isGuest: boolean;
+  projects: ProjectSummaryDTO[];
+}
 
 export function DashboardClient() {
-  const [projects, setProjects] = React.useState<ProjectSummaryDTO[]>([]);
-  const [loading, setLoading] = React.useState(true);
+  const cachedDashboard = getWorkspaceCache<CachedDashboardState>(
+    "dashboard:projects"
+  );
+  const [projects, setProjects] = React.useState<ProjectSummaryDTO[]>(
+    cachedDashboard?.projects ?? []
+  );
+  const [isGuestMode, setIsGuestMode] = React.useState(
+    cachedDashboard?.isGuest ?? false
+  );
+  const [unmigratedGuestProjects, setUnmigratedGuestProjects] = React.useState<
+    ProjectDetailDTO[]
+  >([]);
+  const [migrationDialogOpen, setMigrationDialogOpen] = React.useState(false);
+  const [loading, setLoading] = React.useState(!cachedDashboard);
   const [error, setError] = React.useState<{
     code?: string;
     message: string;
@@ -26,17 +57,24 @@ export function DashboardClient() {
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
 
   const fetchProjectsData = React.useCallback(async () => {
-    const sessionResult = await restoreOrInitWorkspaceSession();
-    if (!sessionResult.ok) {
+    const localGuests = getGuestProjects();
+    const res = await fetch("/api/projects");
+
+    if (res.status === 401) {
+      setAppUsageMode("guest");
+      const guestSummaries = getGuestProjectSummaries();
+      setWorkspaceCache<CachedDashboardState>("dashboard:projects", {
+        isGuest: true,
+        projects: guestSummaries,
+      });
       return {
-        error: sessionResult.error ?? {
-          message: "Unable to initialize workspace session.",
-        },
-        projects: null,
+        error: null,
+        isGuest: true,
+        projects: guestSummaries,
+        unmigrated: [] as ProjectDetailDTO[],
       };
     }
 
-    const res = await fetch("/api/projects");
     const json = await res.json();
     if (!res.ok || !json.success) {
       return {
@@ -45,11 +83,43 @@ export function DashboardClient() {
           message:
             (json?.error?.message as string) || "Failed to load projects.",
         },
+        isGuest: false,
         projects: null,
+        unmigrated: [] as ProjectDetailDTO[],
       };
     }
 
-    return { error: null, projects: json.data.projects as ProjectSummaryDTO[] };
+    setAppUsageMode("authenticated");
+    const loadedProjects = json.data.projects as ProjectSummaryDTO[];
+    setWorkspaceCache<CachedDashboardState>("dashboard:projects", {
+      isGuest: false,
+      projects: loadedProjects,
+    });
+
+    let unmigrated: ProjectDetailDTO[] = [];
+    if (localGuests.length > 0) {
+      try {
+        const migRes = await fetch("/api/projects/migration-status");
+        const migJson = await migRes.json();
+        if (migRes.ok && migJson.success) {
+          const migratedIds: string[] = migJson.data.migratedSourceIds ?? [];
+          if (migratedIds.length > 0) {
+            markGuestProjectsAsMigrated(migratedIds);
+          }
+          const migratedSet = new Set(migratedIds);
+          unmigrated = localGuests.filter((p) => !migratedSet.has(p.id));
+        }
+      } catch {
+        unmigrated = localGuests;
+      }
+    }
+
+    return {
+      error: null,
+      isGuest: false,
+      projects: loadedProjects,
+      unmigrated,
+    };
   }, []);
 
   const loadProjects = React.useCallback(async () => {
@@ -60,7 +130,9 @@ export function DashboardClient() {
       if (result.error) {
         setError(result.error);
       } else if (result.projects) {
+        setIsGuestMode(result.isGuest);
         setProjects(result.projects);
+        setUnmigratedGuestProjects(result.unmigrated);
       }
     } catch {
       setError({
@@ -77,7 +149,11 @@ export function DashboardClient() {
       .then((result) => {
         if (!active) return;
         if (result.error) setError(result.error);
-        else if (result.projects) setProjects(result.projects);
+        else if (result.projects) {
+          setIsGuestMode(result.isGuest);
+          setProjects(result.projects);
+          setUnmigratedGuestProjects(result.unmigrated);
+        }
       })
       .catch(() => {
         if (active) {
@@ -104,6 +180,18 @@ export function DashboardClient() {
     }
     setDeletingId(project.id);
     try {
+      if (isGuestMode) {
+        deleteGuestProject(project.id);
+        setProjects((prev) => {
+          const next = prev.filter((p) => p.id !== project.id);
+          setWorkspaceCache<CachedDashboardState>("dashboard:projects", {
+            isGuest: true,
+            projects: next,
+          });
+          return next;
+        });
+        return;
+      }
       const res = await fetch(`/api/projects/${project.id}`, {
         method: "DELETE",
       });
@@ -111,7 +199,15 @@ export function DashboardClient() {
       if (!res.ok || !json.success) {
         throw new Error(json?.error?.message || "Failed to delete project.");
       }
-      setProjects((prev) => prev.filter((p) => p.id !== project.id));
+      invalidateWorkspaceCache(`project:${project.id}`);
+      setProjects((prev) => {
+        const next = prev.filter((p) => p.id !== project.id);
+        setWorkspaceCache<CachedDashboardState>("dashboard:projects", {
+          isGuest: false,
+          projects: next,
+        });
+        return next;
+      });
     } catch (err) {
       setError({
         message:
@@ -165,15 +261,28 @@ export function DashboardClient() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#1E293B]">
-            Projects
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1E293B]">
+              Projects
+            </h1>
+            {isGuestMode && <Badge variant="unclear">Guest Mode</Badge>}
+          </div>
           <p className="text-sm text-[#64748B]">
-            Manage client requirement analyses, briefs, and deliverables.
+            {isGuestMode
+              ? "Projects are saved locally on this browser and device."
+              : "Manage client requirement analyses, briefs, and deliverables."}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
+          {isGuestMode && (
+            <Link href="/auth">
+              <Button variant="outline" size="sm">
+                <LogIn className="h-3.5 w-3.5" />
+                Sign In to Sync
+              </Button>
+            </Link>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -191,6 +300,42 @@ export function DashboardClient() {
           </Link>
         </div>
       </div>
+
+      {/* Pending Guest Migration Banner for Authenticated Users */}
+      {!loading && !isGuestMode && unmigratedGuestProjects.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <UploadCloud className="h-4 w-4 text-[#2563EB] shrink-0" />
+            <p className="text-xs text-[#1E293B]">
+              You have{" "}
+              <span className="font-semibold">
+                {unmigratedGuestProjects.length}
+              </span>{" "}
+              local Guest Mode project
+              {unmigratedGuestProjects.length === 1 ? "" : "s"} saved on this
+              device.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => setMigrationDialogOpen(true)}
+          >
+            Import Local Projects
+          </Button>
+        </div>
+      )}
+
+      <MigrationDialog
+        open={migrationDialogOpen}
+        projects={unmigratedGuestProjects}
+        onCompleted={() => {
+          setMigrationDialogOpen(false);
+          void loadProjects();
+        }}
+        onNotNow={() => setMigrationDialogOpen(false)}
+      />
 
       {/* Real Database Summary Strip */}
       {!loading && !error && (
