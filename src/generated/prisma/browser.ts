@@ -57,3 +57,23 @@ export type RequirementApproval = Prisma.RequirementApprovalModel
  * 
  */
 export type DecisionRecord = Prisma.DecisionRecordModel
+/**
+ * Model RequestVersion
+ * 
+ */
+export type RequestVersion = Prisma.RequestVersionModel
+/**
+ * Model BriefVersion
+ * 
+ */
+export type BriefVersion = Prisma.BriefVersionModel
+/**
+ * Model VersionComparison
+ * 
+ */
+export type VersionComparison = Prisma.VersionComparisonModel
+/**
+ * Model ScopeChange
+ * 
+ */
+export type ScopeChange = Prisma.ScopeChangeModel

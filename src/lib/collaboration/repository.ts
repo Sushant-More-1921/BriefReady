@@ -403,45 +403,43 @@ export async function getCollaborationSummaryForOwner(
   },
   db: PrismaClient = getDb()
 ): Promise<CollaborationSummaryDTO> {
-  const project = await assertProjectOwnership(
-    params.projectId,
-    params.userId,
-    db
-  );
+  const [project, targetAnalysis, shareRows, decisionRows] = await Promise.all([
+    db.project.findUnique({
+      where: { id: params.projectId },
+      select: { id: true, userId: true, name: true },
+    }),
+    params.analysisId
+      ? db.analysis.findFirst({
+          where: { id: params.analysisId, projectId: params.projectId },
+          include: {
+            clientResponses: { orderBy: { updatedAt: "desc" } },
+            requirementApprovals: { orderBy: { updatedAt: "desc" } },
+          },
+        })
+      : db.analysis.findFirst({
+          where: { projectId: params.projectId },
+          orderBy: { version: "desc" },
+          include: {
+            clientResponses: { orderBy: { updatedAt: "desc" } },
+            requirementApprovals: { orderBy: { updatedAt: "desc" } },
+          },
+        }),
+    db.sharedBrief.findMany({
+      where: { projectId: params.projectId },
+      orderBy: { createdAt: "desc" },
+      include: { analysis: { select: { version: true } } },
+    }),
+    db.decisionRecord.findMany({
+      where: { projectId: params.projectId },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
 
-  const targetAnalysis = params.analysisId
-    ? await db.analysis.findFirst({
-        where: { id: params.analysisId, projectId: params.projectId },
-      })
-    : await db.analysis.findFirst({
-        where: { projectId: params.projectId },
-        orderBy: { version: "desc" },
-      });
+  if (!project) throw new ProjectNotFoundError();
+  if (project.userId !== params.userId) throw new ProjectForbiddenError();
 
-  const [shareRows, responseRows, approvalRows, decisionRows] =
-    await Promise.all([
-      db.sharedBrief.findMany({
-        where: { projectId: params.projectId },
-        orderBy: { createdAt: "desc" },
-        include: { analysis: { select: { version: true } } },
-      }),
-      targetAnalysis
-        ? db.clientResponse.findMany({
-            where: { analysisId: targetAnalysis.id },
-            orderBy: { updatedAt: "desc" },
-          })
-        : Promise.resolve([]),
-      targetAnalysis
-        ? db.requirementApproval.findMany({
-            where: { analysisId: targetAnalysis.id },
-            orderBy: { updatedAt: "desc" },
-          })
-        : Promise.resolve([]),
-      db.decisionRecord.findMany({
-        where: { projectId: params.projectId },
-        orderBy: { createdAt: "desc" },
-      }),
-    ]);
+  const responseRows = targetAnalysis?.clientResponses ?? [];
+  const approvalRows = targetAnalysis?.requirementApprovals ?? [];
 
   const shares = shareRows.map((s) => mapSharedBrief(s, true));
   const activeShare = shares.find((s) => s.status === "Active") ?? null;
@@ -541,9 +539,11 @@ export async function getDecisionHistoryForOwner(
   clientResponses: ClientResponseDTO[];
   approvals: RequirementApprovalDTO[];
 }> {
-  await assertProjectOwnership(params.projectId, params.userId, db);
-
-  const [decisions, responses, approvals] = await Promise.all([
+  const [project, decisions, responses, approvals] = await Promise.all([
+    db.project.findUnique({
+      where: { id: params.projectId },
+      select: { id: true, userId: true },
+    }),
     db.decisionRecord.findMany({
       where: { projectId: params.projectId },
       orderBy: { createdAt: "desc" },
@@ -557,6 +557,9 @@ export async function getDecisionHistoryForOwner(
       orderBy: { updatedAt: "desc" },
     }),
   ]);
+
+  if (!project) throw new ProjectNotFoundError();
+  if (project.userId !== params.userId) throw new ProjectForbiddenError();
 
   return {
     decisionRecords: decisions.map(mapDecisionRecord),

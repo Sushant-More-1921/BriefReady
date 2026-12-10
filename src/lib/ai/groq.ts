@@ -84,6 +84,9 @@ export async function callGroqStructuredJson(
             { role: "user", content: options.userPrompt },
           ],
           temperature: 0.1,
+          ...(model.startsWith("openai/gpt-oss-")
+            ? { reasoning_effort: "low" }
+            : {}),
           response_format: { type: "json_object" },
         }),
         signal: controller.signal,

@@ -32,6 +32,10 @@ model Project {
   clientResponses      ClientResponse[]
   requirementApprovals RequirementApproval[]
   decisionRecords      DecisionRecord[]
+  requestVersions      RequestVersion[]
+  briefVersions        BriefVersion[]
+  versionComparisons   VersionComparison[]
+  scopeChanges         ScopeChange[]
 
   @@index([userId, updatedAt])
 }
@@ -52,6 +56,8 @@ model Analysis {
   clientResponses      ClientResponse[]
   requirementApprovals RequirementApproval[]
   decisionRecords      DecisionRecord[]
+  requestVersions      RequestVersion[]
+  briefVersions        BriefVersion[]
 
   @@unique([projectId, version])
   @@index([projectId, createdAt])
@@ -157,4 +163,98 @@ model DecisionRecord {
   @@index([projectId, createdAt])
   @@index([analysisId, requirementId])
   @@index([sharedBriefId])
+}
+
+model RequestVersion {
+  id                     String              @id @default(cuid())
+  projectId              String
+  analysisId             String?
+  versionNumber          Int
+  requestText            String
+  projectOverview        String              @default("")
+  structuredRequirements Json
+  submittedByUserId      String?
+  submittedByEmail       String?
+  createdAt              DateTime            @default(now())
+  project                Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysis               Analysis?           @relation(fields: [analysisId], references: [id], onDelete: SetNull)
+  briefVersions          BriefVersion[]
+  comparisonsAsPrevious  VersionComparison[] @relation("PreviousRequestVersion")
+  comparisonsAsCurrent   VersionComparison[] @relation("CurrentRequestVersion")
+
+  @@unique([projectId, versionNumber])
+  @@index([projectId, createdAt])
+  @@index([analysisId])
+}
+
+model BriefVersion {
+  id               String         @id @default(cuid())
+  projectId        String
+  requestVersionId String
+  analysisId       String?
+  versionNumber    Int
+  briefData        Json
+  changeNote       String         @default("")
+  createdByUserId  String?
+  createdAt        DateTime       @default(now())
+  project          Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requestVersion   RequestVersion @relation(fields: [requestVersionId], references: [id], onDelete: Cascade)
+  analysis         Analysis?      @relation(fields: [analysisId], references: [id], onDelete: SetNull)
+
+  @@unique([projectId, versionNumber])
+  @@index([requestVersionId])
+  @@index([projectId, createdAt])
+  @@index([analysisId])
+}
+
+model VersionComparison {
+  id                   String         @id @default(cuid())
+  projectId            String
+  previousVersionId    String
+  currentVersionId     String
+  addedCount           Int            @default(0)
+  removedCount         Int            @default(0)
+  modifiedCount        Int            @default(0)
+  unchangedCount       Int            @default(0)
+  needsReviewCount     Int            @default(0)
+  scopeImpactCount     Int            @default(0)
+  affectedDeliverables Json
+  summaryText          String
+  comparisonItems      Json
+  createdAt            DateTime       @default(now())
+  project              Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  previousVersion      RequestVersion @relation("PreviousRequestVersion", fields: [previousVersionId], references: [id], onDelete: Cascade)
+  currentVersion       RequestVersion @relation("CurrentRequestVersion", fields: [currentVersionId], references: [id], onDelete: Cascade)
+  scopeChanges         ScopeChange[]
+
+  @@unique([previousVersionId, currentVersionId])
+  @@index([projectId, createdAt])
+}
+
+model ScopeChange {
+  id                   String            @id @default(cuid())
+  projectId            String
+  comparisonId         String
+  previousVersionId    String
+  currentVersionId     String
+  changeType           String
+  classification       String
+  impactType           String
+  requirementId        String
+  requirementTitle     String
+  previousRequirement  String?
+  updatedRequirement   String?
+  explanation          String
+  previousQuote        String?
+  updatedQuote         String?
+  quoteVersion         Int?
+  affectedDeliverables Json
+  needsOwnerReview     Boolean           @default(false)
+  reviewStatus         String            @default("Pending Review")
+  createdAt            DateTime          @default(now())
+  project              Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  comparison           VersionComparison @relation(fields: [comparisonId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@index([comparisonId])
 }

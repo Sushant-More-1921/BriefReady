@@ -36,8 +36,11 @@ export function isDatabaseConfigured(): boolean {
   );
 }
 
+const PRISMA_SCHEMA_VERSION = 2;
+
 const globalForPrisma = globalThis as unknown as {
   __briefreadyPrisma?: PrismaClient;
+  __briefreadyPrismaVersion?: number;
   __briefreadyPool?: Pool;
 };
 
@@ -55,12 +58,22 @@ export function getDb(): PrismaClient {
     );
   }
 
-  if (!globalForPrisma.__briefreadyPrisma) {
+  const existing = globalForPrisma.__briefreadyPrisma;
+  const isStaleClient =
+    !existing ||
+    globalForPrisma.__briefreadyPrismaVersion !== PRISMA_SCHEMA_VERSION ||
+    !("requestVersion" in existing);
+
+  if (!isStaleClient) {
+    return existing;
+  }
+
+  if (!globalForPrisma.__briefreadyPool) {
     const needsSsl =
       connectionString.includes("supabase.com") ||
       connectionString.includes("supabase.co") ||
       connectionString.includes("sslmode=require");
-    const pool = new Pool({
+    globalForPrisma.__briefreadyPool = new Pool({
       connectionString,
       max: 5,
       connectionTimeoutMillis: 10000,
@@ -68,10 +81,10 @@ export function getDb(): PrismaClient {
       allowExitOnIdle: true,
       ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
-    const adapter = new PrismaPg(pool);
-    globalForPrisma.__briefreadyPool = pool;
-    globalForPrisma.__briefreadyPrisma = new PrismaClient({ adapter });
   }
-
-  return globalForPrisma.__briefreadyPrisma;
+  const adapter = new PrismaPg(globalForPrisma.__briefreadyPool);
+  const client = new PrismaClient({ adapter });
+  globalForPrisma.__briefreadyPrisma = client;
+  globalForPrisma.__briefreadyPrismaVersion = PRISMA_SCHEMA_VERSION;
+  return client;
 }

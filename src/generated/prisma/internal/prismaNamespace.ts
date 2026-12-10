@@ -404,7 +404,11 @@ export const ModelName = {
   SharedBrief: 'SharedBrief',
   ClientResponse: 'ClientResponse',
   RequirementApproval: 'RequirementApproval',
-  DecisionRecord: 'DecisionRecord'
+  DecisionRecord: 'DecisionRecord',
+  RequestVersion: 'RequestVersion',
+  BriefVersion: 'BriefVersion',
+  VersionComparison: 'VersionComparison',
+  ScopeChange: 'ScopeChange'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -420,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "project" | "analysis" | "checklistItem" | "sharedBrief" | "clientResponse" | "requirementApproval" | "decisionRecord"
+    modelProps: "user" | "project" | "analysis" | "checklistItem" | "sharedBrief" | "clientResponse" | "requirementApproval" | "decisionRecord" | "requestVersion" | "briefVersion" | "versionComparison" | "scopeChange"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1016,6 +1020,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RequestVersion: {
+      payload: Prisma.$RequestVersionPayload<ExtArgs>
+      fields: Prisma.RequestVersionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RequestVersionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RequestVersionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload>
+        }
+        findFirst: {
+          args: Prisma.RequestVersionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RequestVersionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload>
+        }
+        findMany: {
+          args: Prisma.RequestVersionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload>[]
+        }
+        create: {
+          args: Prisma.RequestVersionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload>
+        }
+        createMany: {
+          args: Prisma.RequestVersionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RequestVersionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload>[]
+        }
+        delete: {
+          args: Prisma.RequestVersionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload>
+        }
+        update: {
+          args: Prisma.RequestVersionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload>
+        }
+        deleteMany: {
+          args: Prisma.RequestVersionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RequestVersionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RequestVersionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload>[]
+        }
+        upsert: {
+          args: Prisma.RequestVersionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequestVersionPayload>
+        }
+        aggregate: {
+          args: Prisma.RequestVersionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRequestVersion>
+        }
+        groupBy: {
+          args: Prisma.RequestVersionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RequestVersionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RequestVersionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RequestVersionCountAggregateOutputType> | number
+        }
+      }
+    }
+    BriefVersion: {
+      payload: Prisma.$BriefVersionPayload<ExtArgs>
+      fields: Prisma.BriefVersionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BriefVersionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BriefVersionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload>
+        }
+        findFirst: {
+          args: Prisma.BriefVersionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BriefVersionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload>
+        }
+        findMany: {
+          args: Prisma.BriefVersionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload>[]
+        }
+        create: {
+          args: Prisma.BriefVersionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload>
+        }
+        createMany: {
+          args: Prisma.BriefVersionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BriefVersionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload>[]
+        }
+        delete: {
+          args: Prisma.BriefVersionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload>
+        }
+        update: {
+          args: Prisma.BriefVersionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload>
+        }
+        deleteMany: {
+          args: Prisma.BriefVersionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BriefVersionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BriefVersionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload>[]
+        }
+        upsert: {
+          args: Prisma.BriefVersionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BriefVersionPayload>
+        }
+        aggregate: {
+          args: Prisma.BriefVersionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBriefVersion>
+        }
+        groupBy: {
+          args: Prisma.BriefVersionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BriefVersionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BriefVersionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BriefVersionCountAggregateOutputType> | number
+        }
+      }
+    }
+    VersionComparison: {
+      payload: Prisma.$VersionComparisonPayload<ExtArgs>
+      fields: Prisma.VersionComparisonFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VersionComparisonFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VersionComparisonFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload>
+        }
+        findFirst: {
+          args: Prisma.VersionComparisonFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VersionComparisonFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload>
+        }
+        findMany: {
+          args: Prisma.VersionComparisonFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload>[]
+        }
+        create: {
+          args: Prisma.VersionComparisonCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload>
+        }
+        createMany: {
+          args: Prisma.VersionComparisonCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VersionComparisonCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload>[]
+        }
+        delete: {
+          args: Prisma.VersionComparisonDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload>
+        }
+        update: {
+          args: Prisma.VersionComparisonUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload>
+        }
+        deleteMany: {
+          args: Prisma.VersionComparisonDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VersionComparisonUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VersionComparisonUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload>[]
+        }
+        upsert: {
+          args: Prisma.VersionComparisonUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VersionComparisonPayload>
+        }
+        aggregate: {
+          args: Prisma.VersionComparisonAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVersionComparison>
+        }
+        groupBy: {
+          args: Prisma.VersionComparisonGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VersionComparisonGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VersionComparisonCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VersionComparisonCountAggregateOutputType> | number
+        }
+      }
+    }
+    ScopeChange: {
+      payload: Prisma.$ScopeChangePayload<ExtArgs>
+      fields: Prisma.ScopeChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScopeChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScopeChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload>
+        }
+        findFirst: {
+          args: Prisma.ScopeChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScopeChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload>
+        }
+        findMany: {
+          args: Prisma.ScopeChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload>[]
+        }
+        create: {
+          args: Prisma.ScopeChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload>
+        }
+        createMany: {
+          args: Prisma.ScopeChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScopeChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload>[]
+        }
+        delete: {
+          args: Prisma.ScopeChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload>
+        }
+        update: {
+          args: Prisma.ScopeChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.ScopeChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScopeChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScopeChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.ScopeChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScopeChangePayload>
+        }
+        aggregate: {
+          args: Prisma.ScopeChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScopeChange>
+        }
+        groupBy: {
+          args: Prisma.ScopeChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScopeChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScopeChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScopeChangeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1177,6 +1477,83 @@ export const DecisionRecordScalarFieldEnum = {
 } as const
 
 export type DecisionRecordScalarFieldEnum = (typeof DecisionRecordScalarFieldEnum)[keyof typeof DecisionRecordScalarFieldEnum]
+
+
+export const RequestVersionScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  versionNumber: 'versionNumber',
+  requestText: 'requestText',
+  projectOverview: 'projectOverview',
+  structuredRequirements: 'structuredRequirements',
+  submittedByUserId: 'submittedByUserId',
+  submittedByEmail: 'submittedByEmail',
+  createdAt: 'createdAt'
+} as const
+
+export type RequestVersionScalarFieldEnum = (typeof RequestVersionScalarFieldEnum)[keyof typeof RequestVersionScalarFieldEnum]
+
+
+export const BriefVersionScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  requestVersionId: 'requestVersionId',
+  analysisId: 'analysisId',
+  versionNumber: 'versionNumber',
+  briefData: 'briefData',
+  changeNote: 'changeNote',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type BriefVersionScalarFieldEnum = (typeof BriefVersionScalarFieldEnum)[keyof typeof BriefVersionScalarFieldEnum]
+
+
+export const VersionComparisonScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  previousVersionId: 'previousVersionId',
+  currentVersionId: 'currentVersionId',
+  addedCount: 'addedCount',
+  removedCount: 'removedCount',
+  modifiedCount: 'modifiedCount',
+  unchangedCount: 'unchangedCount',
+  needsReviewCount: 'needsReviewCount',
+  scopeImpactCount: 'scopeImpactCount',
+  affectedDeliverables: 'affectedDeliverables',
+  summaryText: 'summaryText',
+  comparisonItems: 'comparisonItems',
+  createdAt: 'createdAt'
+} as const
+
+export type VersionComparisonScalarFieldEnum = (typeof VersionComparisonScalarFieldEnum)[keyof typeof VersionComparisonScalarFieldEnum]
+
+
+export const ScopeChangeScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  comparisonId: 'comparisonId',
+  previousVersionId: 'previousVersionId',
+  currentVersionId: 'currentVersionId',
+  changeType: 'changeType',
+  classification: 'classification',
+  impactType: 'impactType',
+  requirementId: 'requirementId',
+  requirementTitle: 'requirementTitle',
+  previousRequirement: 'previousRequirement',
+  updatedRequirement: 'updatedRequirement',
+  explanation: 'explanation',
+  previousQuote: 'previousQuote',
+  updatedQuote: 'updatedQuote',
+  quoteVersion: 'quoteVersion',
+  affectedDeliverables: 'affectedDeliverables',
+  needsOwnerReview: 'needsOwnerReview',
+  reviewStatus: 'reviewStatus',
+  createdAt: 'createdAt'
+} as const
+
+export type ScopeChangeScalarFieldEnum = (typeof ScopeChangeScalarFieldEnum)[keyof typeof ScopeChangeScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1468,6 +1845,10 @@ export type GlobalOmitConfig = {
   clientResponse?: Prisma.ClientResponseOmit
   requirementApproval?: Prisma.RequirementApprovalOmit
   decisionRecord?: Prisma.DecisionRecordOmit
+  requestVersion?: Prisma.RequestVersionOmit
+  briefVersion?: Prisma.BriefVersionOmit
+  versionComparison?: Prisma.VersionComparisonOmit
+  scopeChange?: Prisma.ScopeChangeOmit
 }
 
 /* Types for Logging */

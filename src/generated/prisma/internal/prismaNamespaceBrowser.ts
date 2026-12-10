@@ -58,7 +58,11 @@ export const ModelName = {
   SharedBrief: 'SharedBrief',
   ClientResponse: 'ClientResponse',
   RequirementApproval: 'RequirementApproval',
-  DecisionRecord: 'DecisionRecord'
+  DecisionRecord: 'DecisionRecord',
+  RequestVersion: 'RequestVersion',
+  BriefVersion: 'BriefVersion',
+  VersionComparison: 'VersionComparison',
+  ScopeChange: 'ScopeChange'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -199,6 +203,83 @@ export const DecisionRecordScalarFieldEnum = {
 } as const
 
 export type DecisionRecordScalarFieldEnum = (typeof DecisionRecordScalarFieldEnum)[keyof typeof DecisionRecordScalarFieldEnum]
+
+
+export const RequestVersionScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  versionNumber: 'versionNumber',
+  requestText: 'requestText',
+  projectOverview: 'projectOverview',
+  structuredRequirements: 'structuredRequirements',
+  submittedByUserId: 'submittedByUserId',
+  submittedByEmail: 'submittedByEmail',
+  createdAt: 'createdAt'
+} as const
+
+export type RequestVersionScalarFieldEnum = (typeof RequestVersionScalarFieldEnum)[keyof typeof RequestVersionScalarFieldEnum]
+
+
+export const BriefVersionScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  requestVersionId: 'requestVersionId',
+  analysisId: 'analysisId',
+  versionNumber: 'versionNumber',
+  briefData: 'briefData',
+  changeNote: 'changeNote',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type BriefVersionScalarFieldEnum = (typeof BriefVersionScalarFieldEnum)[keyof typeof BriefVersionScalarFieldEnum]
+
+
+export const VersionComparisonScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  previousVersionId: 'previousVersionId',
+  currentVersionId: 'currentVersionId',
+  addedCount: 'addedCount',
+  removedCount: 'removedCount',
+  modifiedCount: 'modifiedCount',
+  unchangedCount: 'unchangedCount',
+  needsReviewCount: 'needsReviewCount',
+  scopeImpactCount: 'scopeImpactCount',
+  affectedDeliverables: 'affectedDeliverables',
+  summaryText: 'summaryText',
+  comparisonItems: 'comparisonItems',
+  createdAt: 'createdAt'
+} as const
+
+export type VersionComparisonScalarFieldEnum = (typeof VersionComparisonScalarFieldEnum)[keyof typeof VersionComparisonScalarFieldEnum]
+
+
+export const ScopeChangeScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  comparisonId: 'comparisonId',
+  previousVersionId: 'previousVersionId',
+  currentVersionId: 'currentVersionId',
+  changeType: 'changeType',
+  classification: 'classification',
+  impactType: 'impactType',
+  requirementId: 'requirementId',
+  requirementTitle: 'requirementTitle',
+  previousRequirement: 'previousRequirement',
+  updatedRequirement: 'updatedRequirement',
+  explanation: 'explanation',
+  previousQuote: 'previousQuote',
+  updatedQuote: 'updatedQuote',
+  quoteVersion: 'quoteVersion',
+  affectedDeliverables: 'affectedDeliverables',
+  needsOwnerReview: 'needsOwnerReview',
+  reviewStatus: 'reviewStatus',
+  createdAt: 'createdAt'
+} as const
+
+export type ScopeChangeScalarFieldEnum = (typeof ScopeChangeScalarFieldEnum)[keyof typeof ScopeChangeScalarFieldEnum]
 
 
 export const SortOrder = {

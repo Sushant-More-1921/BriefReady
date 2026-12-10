@@ -15,6 +15,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  getWorkspaceCache,
+  setWorkspaceCache,
+} from "@/lib/cache/workspace-cache";
 import type {
   ApprovalStatus,
   CollaborationSummaryDTO,
@@ -38,10 +42,12 @@ export function CollaborationDashboard({
   projectId,
   analysisId,
 }: CollaborationDashboardProps) {
+  const cacheKey = `collab:${projectId}:${analysisId ?? "latest"}`;
+  const cachedSummary = getWorkspaceCache<CollaborationSummaryDTO>(cacheKey);
   const [summary, setSummary] = React.useState<CollaborationSummaryDTO | null>(
-    null
+    cachedSummary
   );
-  const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = React.useState(!cachedSummary);
   const [refreshing, setRefreshing] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -55,8 +61,10 @@ export function CollaborationDashboard({
         json?.error?.message || "Failed to load collaboration data."
       );
     }
-    return json.data.summary as CollaborationSummaryDTO;
-  }, [projectId, analysisId]);
+    const loaded = json.data.summary as CollaborationSummaryDTO;
+    setWorkspaceCache(cacheKey, loaded);
+    return loaded;
+  }, [projectId, analysisId, cacheKey]);
 
   const handleRefresh = React.useCallback(async () => {
     setRefreshing(true);

@@ -23,6 +23,12 @@ import { CollaborationDashboard } from "@/components/collaboration/Collaboration
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
+import { VersionComparisonWorkspace } from "@/components/versions/VersionComparisonWorkspace";
+import {
+  getWorkspaceCache,
+  setWorkspaceCache,
+} from "@/lib/cache/workspace-cache";
+import { restoreOrInitWorkspaceSession } from "@/lib/security/workspace-storage";
 import type { AnalysisDTO, ProjectDetailDTO } from "@/types/project";
 
 export type WorkspaceTab =
@@ -30,7 +36,8 @@ export type WorkspaceTab =
   | "brief"
   | "questions"
   | "checklist"
-  | "collaboration";
+  | "collaboration"
+  | "versions";
 
 interface ProjectWorkspaceClientProps {
   projectId: string;
@@ -42,19 +49,26 @@ export function ProjectWorkspaceClient({
   activeTab,
 }: ProjectWorkspaceClientProps) {
   const router = useRouter();
-  const [project, setProject] = React.useState<ProjectDetailDTO | null>(null);
-  const [selectedVersion, setSelectedVersion] = React.useState<number | null>(
-    null
+  const cachedProject = getWorkspaceCache<ProjectDetailDTO>(
+    `project:${projectId}`
   );
-  const [loading, setLoading] = React.useState(true);
+  const [project, setProject] = React.useState<ProjectDetailDTO | null>(
+    cachedProject
+  );
+  const [selectedVersion, setSelectedVersion] = React.useState<number | null>(
+    cachedProject?.latestAnalysis?.version ?? null
+  );
+  const [loading, setLoading] = React.useState(!cachedProject);
   const [error, setError] = React.useState<string | null>(null);
 
   const [editingName, setEditingName] = React.useState(false);
-  const [nameDraft, setNameDraft] = React.useState("");
+  const [nameDraft, setNameDraft] = React.useState(cachedProject?.name ?? "");
   const [savingName, setSavingName] = React.useState(false);
 
   const [showReanalyze, setShowReanalyze] = React.useState(false);
-  const [reanalyzeRequest, setReanalyzeRequest] = React.useState("");
+  const [reanalyzeRequest, setReanalyzeRequest] = React.useState(
+    cachedProject?.originalRequest ?? ""
+  );
   const [reanalyzing, setReanalyzing] = React.useState(false);
   const [reanalyzeError, setReanalyzeError] = React.useState<string | null>(
     null
@@ -65,20 +79,24 @@ export function ProjectWorkspaceClient({
     let active = true;
     (async () => {
       try {
-        await fetch("/api/auth/session");
-        const res = await fetch(`/api/projects/${projectId}`);
+        let res = await fetch(`/api/projects/${projectId}`);
+        if (res.status === 401) {
+          await restoreOrInitWorkspaceSession();
+          res = await fetch(`/api/projects/${projectId}`);
+        }
         const json = await res.json();
         if (!res.ok || !json.success) {
           throw new Error(json?.error?.message || "Failed to load project.");
         }
         if (!active) return;
         const loaded: ProjectDetailDTO = json.data.project;
+        setWorkspaceCache(`project:${projectId}`, loaded);
         setProject(loaded);
         setNameDraft(loaded.name);
         setReanalyzeRequest(loaded.originalRequest);
-        setSelectedVersion(loaded.latestAnalysis?.version ?? null);
+        setSelectedVersion((curr) => curr ?? loaded.latestAnalysis?.version ?? null);
       } catch (err) {
-        if (active) {
+        if (active && !getWorkspaceCache(`project:${projectId}`)) {
           setError(
             err instanceof Error
               ? err.message
@@ -248,6 +266,12 @@ export function ProjectWorkspaceClient({
       key: "collaboration",
       label: "Collaboration",
       href: `/dashboard/projects/${project.id}/collaboration`,
+    },
+    {
+      key: "versions",
+      label: "Versions & Scope",
+      href: `/dashboard/projects/${project.id}/versions`,
+      count: project.analyses.length,
     },
   ];
 
@@ -573,6 +597,24 @@ export function ProjectWorkspaceClient({
           key={`${project.id}-${activeAnalysis?.id ?? "none"}`}
           projectId={project.id}
           analysisId={activeAnalysis?.id}
+        />
+      )}
+
+      {activeTab === "versions" && (
+        <VersionComparisonWorkspace
+          key={project.id}
+          projectId={project.id}
+          latestRequestText={project.originalRequest}
+          onVersionCreated={() => {
+            void fetch(`/api/projects/${project.id}`)
+              .then((r) => r.json())
+              .then((json) => {
+                if (json?.success && json.data?.project) {
+                  setProject(json.data.project as ProjectDetailDTO);
+                }
+              })
+              .catch(() => {});
+          }}
         />
       )}
     </div>

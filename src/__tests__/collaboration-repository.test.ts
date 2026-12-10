@@ -190,13 +190,27 @@ function createStatefulDb() {
     analysis: {
       findFirst: async ({
         where,
+        include,
       }: {
         where: { projectId: string; id?: string };
-      }) =>
-        where.projectId === project.id &&
-        (!where.id || where.id === analysis.id)
-          ? analysis
-          : null,
+        include?: { clientResponses?: unknown; requirementApprovals?: unknown };
+      }) => {
+        if (
+          where.projectId === project.id &&
+          (!where.id || where.id === analysis.id)
+        ) {
+          return {
+            ...analysis,
+            ...(include?.clientResponses
+              ? { clientResponses: [...clientResponses] }
+              : {}),
+            ...(include?.requirementApprovals
+              ? { requirementApprovals: [...requirementApprovals] }
+              : {}),
+          };
+        }
+        return null;
+      },
     },
     sharedBrief: {
       ...tx.sharedBrief,
