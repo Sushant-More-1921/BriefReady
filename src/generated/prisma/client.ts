@@ -61,3 +61,23 @@ export type Analysis = Prisma.AnalysisModel
  * 
  */
 export type ChecklistItem = Prisma.ChecklistItemModel
+/**
+ * Model SharedBrief
+ * 
+ */
+export type SharedBrief = Prisma.SharedBriefModel
+/**
+ * Model ClientResponse
+ * 
+ */
+export type ClientResponse = Prisma.ClientResponseModel
+/**
+ * Model RequirementApproval
+ * 
+ */
+export type RequirementApproval = Prisma.RequirementApprovalModel
+/**
+ * Model DecisionRecord
+ * 
+ */
+export type DecisionRecord = Prisma.DecisionRecordModel

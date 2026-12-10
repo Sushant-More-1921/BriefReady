@@ -8,6 +8,13 @@ import {
   GeminiTimeoutError,
 } from "@/lib/ai/gemini";
 import {
+  CollaborationTargetNotFoundError,
+  DuplicateSubmissionError,
+  ShareTokenExpiredError,
+  ShareTokenInvalidError,
+  ShareTokenRevokedError,
+} from "@/lib/collaboration/errors";
+import {
   DatabaseConfigError,
   ProjectForbiddenError,
   ProjectNotFoundError,
@@ -52,6 +59,26 @@ export function handleRouteError(error: unknown): NextResponse {
 
   if (error instanceof ProjectForbiddenError) {
     return apiError("FORBIDDEN", error.message, 403);
+  }
+
+  if (error instanceof ShareTokenInvalidError) {
+    return apiError("SHARE_TOKEN_INVALID", error.message, 404);
+  }
+
+  if (error instanceof ShareTokenRevokedError) {
+    return apiError("SHARE_TOKEN_REVOKED", error.message, 410);
+  }
+
+  if (error instanceof ShareTokenExpiredError) {
+    return apiError("SHARE_TOKEN_EXPIRED", error.message, 410);
+  }
+
+  if (error instanceof DuplicateSubmissionError) {
+    return apiError("DUPLICATE_SUBMISSION", error.message, 409);
+  }
+
+  if (error instanceof CollaborationTargetNotFoundError) {
+    return apiError("NOT_FOUND", error.message, 404);
   }
 
   if (error instanceof DatabaseConfigError) {

@@ -10,38 +10,48 @@ datasource db {
 model User {
   id        String    @id @default(cuid())
   email     String    @unique
+  name      String    @default("BriefReady User")
   createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
   projects  Project[]
 
   @@index([email])
 }
 
 model Project {
-  id              String          @id @default(cuid())
-  userId          String
-  name            String
-  originalRequest String
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  analyses        Analysis[]
-  checklistItems  ChecklistItem[]
+  id                   String                @id @default(cuid())
+  userId               String
+  name                 String
+  originalRequest      String
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analyses             Analysis[]
+  checklistItems       ChecklistItem[]
+  sharedBriefs         SharedBrief[]
+  clientResponses      ClientResponse[]
+  requirementApprovals RequirementApproval[]
+  decisionRecords      DecisionRecord[]
 
   @@index([userId, updatedAt])
 }
 
 model Analysis {
-  id                  String   @id @default(cuid())
-  projectId           String
-  version             Int
-  projectOverview     String
-  findings            Json
-  questions           Json
-  brief               Json
-  verificationSummary Json?
-  modelUsed           String?
-  createdAt           DateTime @default(now())
-  project             Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id                   String                @id @default(cuid())
+  projectId            String
+  version              Int
+  projectOverview      String
+  findings             Json
+  questions            Json
+  brief                Json
+  verificationSummary  Json?
+  modelUsed            String?
+  createdAt            DateTime              @default(now())
+  project              Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sharedBriefs         SharedBrief[]
+  clientResponses      ClientResponse[]
+  requirementApprovals RequirementApproval[]
+  decisionRecords      DecisionRecord[]
 
   @@unique([projectId, version])
   @@index([projectId, createdAt])
@@ -59,4 +69,92 @@ model ChecklistItem {
   project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId])
+}
+
+model SharedBrief {
+  id                   String                @id @default(cuid())
+  projectId            String
+  analysisId           String
+  tokenHash            String                @unique
+  encryptedToken       String
+  isActive             Boolean               @default(true)
+  expiresAt            DateTime?
+  revokedAt            DateTime?
+  createdByUserId      String
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  project              Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysis             Analysis              @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  clientResponses      ClientResponse[]
+  requirementApprovals RequirementApproval[]
+  decisionRecords      DecisionRecord[]
+
+  @@index([projectId, isActive])
+  @@index([analysisId])
+}
+
+model ClientResponse {
+  id                 String      @id @default(cuid())
+  projectId          String
+  analysisId         String
+  sharedBriefId      String
+  questionId         String
+  questionText       String
+  relatedRequirement String      @default("")
+  status             String      @default("Answered")
+  responseText       String
+  responderName      String      @default("Client")
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  project            Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysis           Analysis    @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  sharedBrief        SharedBrief @relation(fields: [sharedBriefId], references: [id], onDelete: Cascade)
+
+  @@unique([analysisId, questionId])
+  @@index([projectId, createdAt])
+  @@index([sharedBriefId])
+}
+
+model RequirementApproval {
+  id               String      @id @default(cuid())
+  projectId        String
+  analysisId       String
+  sharedBriefId    String
+  requirementId    String
+  requirementTitle String
+  status           String      @default("Pending")
+  comment          String?
+  decisionMaker    String      @default("Client")
+  decidedAt        DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  project          Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysis         Analysis    @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  sharedBrief      SharedBrief @relation(fields: [sharedBriefId], references: [id], onDelete: Cascade)
+
+  @@unique([analysisId, requirementId])
+  @@index([projectId, status])
+  @@index([sharedBriefId])
+}
+
+model DecisionRecord {
+  id               String      @id @default(cuid())
+  projectId        String
+  analysisId       String
+  sharedBriefId    String
+  requirementId    String
+  requirementTitle String
+  previousStatus   String
+  newStatus        String
+  decisionStatus   String
+  comment          String?
+  decisionMaker    String      @default("Client")
+  createdAt        DateTime    @default(now())
+  project          Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysis         Analysis    @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  sharedBrief      SharedBrief @relation(fields: [sharedBriefId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@index([analysisId, requirementId])
+  @@index([sharedBriefId])
 }

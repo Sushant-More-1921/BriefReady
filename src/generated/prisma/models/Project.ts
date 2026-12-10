@@ -193,6 +193,10 @@ export type ProjectWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   analyses?: Prisma.AnalysisListRelationFilter
   checklistItems?: Prisma.ChecklistItemListRelationFilter
+  sharedBriefs?: Prisma.SharedBriefListRelationFilter
+  clientResponses?: Prisma.ClientResponseListRelationFilter
+  requirementApprovals?: Prisma.RequirementApprovalListRelationFilter
+  decisionRecords?: Prisma.DecisionRecordListRelationFilter
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -205,6 +209,10 @@ export type ProjectOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   analyses?: Prisma.AnalysisOrderByRelationAggregateInput
   checklistItems?: Prisma.ChecklistItemOrderByRelationAggregateInput
+  sharedBriefs?: Prisma.SharedBriefOrderByRelationAggregateInput
+  clientResponses?: Prisma.ClientResponseOrderByRelationAggregateInput
+  requirementApprovals?: Prisma.RequirementApprovalOrderByRelationAggregateInput
+  decisionRecords?: Prisma.DecisionRecordOrderByRelationAggregateInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -220,6 +228,10 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   analyses?: Prisma.AnalysisListRelationFilter
   checklistItems?: Prisma.ChecklistItemListRelationFilter
+  sharedBriefs?: Prisma.SharedBriefListRelationFilter
+  clientResponses?: Prisma.ClientResponseListRelationFilter
+  requirementApprovals?: Prisma.RequirementApprovalListRelationFilter
+  decisionRecords?: Prisma.DecisionRecordListRelationFilter
 }, "id">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -255,6 +267,10 @@ export type ProjectCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
   analyses?: Prisma.AnalysisCreateNestedManyWithoutProjectInput
   checklistItems?: Prisma.ChecklistItemCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -266,6 +282,10 @@ export type ProjectUncheckedCreateInput = {
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
   checklistItems?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUpdateInput = {
@@ -277,6 +297,10 @@ export type ProjectUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
   analyses?: Prisma.AnalysisUpdateManyWithoutProjectNestedInput
   checklistItems?: Prisma.ChecklistItemUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -288,6 +312,10 @@ export type ProjectUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
   checklistItems?: Prisma.ChecklistItemUncheckedUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyInput = {
@@ -428,6 +456,62 @@ export type ProjectUpdateOneRequiredWithoutChecklistItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutChecklistItemsInput, Prisma.ProjectUpdateWithoutChecklistItemsInput>, Prisma.ProjectUncheckedUpdateWithoutChecklistItemsInput>
 }
 
+export type ProjectCreateNestedOneWithoutSharedBriefsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutSharedBriefsInput, Prisma.ProjectUncheckedCreateWithoutSharedBriefsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutSharedBriefsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutSharedBriefsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutSharedBriefsInput, Prisma.ProjectUncheckedCreateWithoutSharedBriefsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutSharedBriefsInput
+  upsert?: Prisma.ProjectUpsertWithoutSharedBriefsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutSharedBriefsInput, Prisma.ProjectUpdateWithoutSharedBriefsInput>, Prisma.ProjectUncheckedUpdateWithoutSharedBriefsInput>
+}
+
+export type ProjectCreateNestedOneWithoutClientResponsesInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutClientResponsesInput, Prisma.ProjectUncheckedCreateWithoutClientResponsesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutClientResponsesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutClientResponsesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutClientResponsesInput, Prisma.ProjectUncheckedCreateWithoutClientResponsesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutClientResponsesInput
+  upsert?: Prisma.ProjectUpsertWithoutClientResponsesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutClientResponsesInput, Prisma.ProjectUpdateWithoutClientResponsesInput>, Prisma.ProjectUncheckedUpdateWithoutClientResponsesInput>
+}
+
+export type ProjectCreateNestedOneWithoutRequirementApprovalsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutRequirementApprovalsInput, Prisma.ProjectUncheckedCreateWithoutRequirementApprovalsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutRequirementApprovalsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutRequirementApprovalsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutRequirementApprovalsInput, Prisma.ProjectUncheckedCreateWithoutRequirementApprovalsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutRequirementApprovalsInput
+  upsert?: Prisma.ProjectUpsertWithoutRequirementApprovalsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutRequirementApprovalsInput, Prisma.ProjectUpdateWithoutRequirementApprovalsInput>, Prisma.ProjectUncheckedUpdateWithoutRequirementApprovalsInput>
+}
+
+export type ProjectCreateNestedOneWithoutDecisionRecordsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutDecisionRecordsInput, Prisma.ProjectUncheckedCreateWithoutDecisionRecordsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutDecisionRecordsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutDecisionRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutDecisionRecordsInput, Prisma.ProjectUncheckedCreateWithoutDecisionRecordsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutDecisionRecordsInput
+  upsert?: Prisma.ProjectUpsertWithoutDecisionRecordsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutDecisionRecordsInput, Prisma.ProjectUpdateWithoutDecisionRecordsInput>, Prisma.ProjectUncheckedUpdateWithoutDecisionRecordsInput>
+}
+
 export type ProjectCreateWithoutUserInput = {
   id?: string
   name: string
@@ -436,6 +520,10 @@ export type ProjectCreateWithoutUserInput = {
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisCreateNestedManyWithoutProjectInput
   checklistItems?: Prisma.ChecklistItemCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutUserInput = {
@@ -446,6 +534,10 @@ export type ProjectUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
   checklistItems?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutUserInput = {
@@ -494,6 +586,10 @@ export type ProjectCreateWithoutAnalysesInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
   checklistItems?: Prisma.ChecklistItemCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutAnalysesInput = {
@@ -504,6 +600,10 @@ export type ProjectUncheckedCreateWithoutAnalysesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   checklistItems?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutAnalysesInput = {
@@ -530,6 +630,10 @@ export type ProjectUpdateWithoutAnalysesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
   checklistItems?: Prisma.ChecklistItemUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAnalysesInput = {
@@ -540,6 +644,10 @@ export type ProjectUncheckedUpdateWithoutAnalysesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checklistItems?: Prisma.ChecklistItemUncheckedUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutChecklistItemsInput = {
@@ -550,6 +658,10 @@ export type ProjectCreateWithoutChecklistItemsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
   analyses?: Prisma.AnalysisCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutChecklistItemsInput = {
@@ -560,6 +672,10 @@ export type ProjectUncheckedCreateWithoutChecklistItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutChecklistItemsInput = {
@@ -586,6 +702,10 @@ export type ProjectUpdateWithoutChecklistItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
   analyses?: Prisma.AnalysisUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChecklistItemsInput = {
@@ -596,6 +716,298 @@ export type ProjectUncheckedUpdateWithoutChecklistItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutSharedBriefsInput = {
+  id?: string
+  name: string
+  originalRequest: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutProjectsInput
+  analyses?: Prisma.AnalysisCreateNestedManyWithoutProjectInput
+  checklistItems?: Prisma.ChecklistItemCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutSharedBriefsInput = {
+  id?: string
+  userId: string
+  name: string
+  originalRequest: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
+  checklistItems?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutSharedBriefsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutSharedBriefsInput, Prisma.ProjectUncheckedCreateWithoutSharedBriefsInput>
+}
+
+export type ProjectUpsertWithoutSharedBriefsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutSharedBriefsInput, Prisma.ProjectUncheckedUpdateWithoutSharedBriefsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutSharedBriefsInput, Prisma.ProjectUncheckedCreateWithoutSharedBriefsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutSharedBriefsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutSharedBriefsInput, Prisma.ProjectUncheckedUpdateWithoutSharedBriefsInput>
+}
+
+export type ProjectUpdateWithoutSharedBriefsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
+  analyses?: Prisma.AnalysisUpdateManyWithoutProjectNestedInput
+  checklistItems?: Prisma.ChecklistItemUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutSharedBriefsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
+  checklistItems?: Prisma.ChecklistItemUncheckedUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutClientResponsesInput = {
+  id?: string
+  name: string
+  originalRequest: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutProjectsInput
+  analyses?: Prisma.AnalysisCreateNestedManyWithoutProjectInput
+  checklistItems?: Prisma.ChecklistItemCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutClientResponsesInput = {
+  id?: string
+  userId: string
+  name: string
+  originalRequest: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
+  checklistItems?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutClientResponsesInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutClientResponsesInput, Prisma.ProjectUncheckedCreateWithoutClientResponsesInput>
+}
+
+export type ProjectUpsertWithoutClientResponsesInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutClientResponsesInput, Prisma.ProjectUncheckedUpdateWithoutClientResponsesInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutClientResponsesInput, Prisma.ProjectUncheckedCreateWithoutClientResponsesInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutClientResponsesInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutClientResponsesInput, Prisma.ProjectUncheckedUpdateWithoutClientResponsesInput>
+}
+
+export type ProjectUpdateWithoutClientResponsesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
+  analyses?: Prisma.AnalysisUpdateManyWithoutProjectNestedInput
+  checklistItems?: Prisma.ChecklistItemUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutClientResponsesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
+  checklistItems?: Prisma.ChecklistItemUncheckedUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutRequirementApprovalsInput = {
+  id?: string
+  name: string
+  originalRequest: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutProjectsInput
+  analyses?: Prisma.AnalysisCreateNestedManyWithoutProjectInput
+  checklistItems?: Prisma.ChecklistItemCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutRequirementApprovalsInput = {
+  id?: string
+  userId: string
+  name: string
+  originalRequest: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
+  checklistItems?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutProjectInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutRequirementApprovalsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutRequirementApprovalsInput, Prisma.ProjectUncheckedCreateWithoutRequirementApprovalsInput>
+}
+
+export type ProjectUpsertWithoutRequirementApprovalsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutRequirementApprovalsInput, Prisma.ProjectUncheckedUpdateWithoutRequirementApprovalsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutRequirementApprovalsInput, Prisma.ProjectUncheckedCreateWithoutRequirementApprovalsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutRequirementApprovalsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutRequirementApprovalsInput, Prisma.ProjectUncheckedUpdateWithoutRequirementApprovalsInput>
+}
+
+export type ProjectUpdateWithoutRequirementApprovalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
+  analyses?: Prisma.AnalysisUpdateManyWithoutProjectNestedInput
+  checklistItems?: Prisma.ChecklistItemUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutRequirementApprovalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
+  checklistItems?: Prisma.ChecklistItemUncheckedUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutDecisionRecordsInput = {
+  id?: string
+  name: string
+  originalRequest: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutProjectsInput
+  analyses?: Prisma.AnalysisCreateNestedManyWithoutProjectInput
+  checklistItems?: Prisma.ChecklistItemCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutDecisionRecordsInput = {
+  id?: string
+  userId: string
+  name: string
+  originalRequest: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutProjectInput
+  checklistItems?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutProjectInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedCreateNestedManyWithoutProjectInput
+  clientResponses?: Prisma.ClientResponseUncheckedCreateNestedManyWithoutProjectInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutDecisionRecordsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutDecisionRecordsInput, Prisma.ProjectUncheckedCreateWithoutDecisionRecordsInput>
+}
+
+export type ProjectUpsertWithoutDecisionRecordsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutDecisionRecordsInput, Prisma.ProjectUncheckedUpdateWithoutDecisionRecordsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutDecisionRecordsInput, Prisma.ProjectUncheckedCreateWithoutDecisionRecordsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutDecisionRecordsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutDecisionRecordsInput, Prisma.ProjectUncheckedUpdateWithoutDecisionRecordsInput>
+}
+
+export type ProjectUpdateWithoutDecisionRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
+  analyses?: Prisma.AnalysisUpdateManyWithoutProjectNestedInput
+  checklistItems?: Prisma.ChecklistItemUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutDecisionRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalRequest?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
+  checklistItems?: Prisma.ChecklistItemUncheckedUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyUserInput = {
@@ -614,6 +1026,10 @@ export type ProjectUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUpdateManyWithoutProjectNestedInput
   checklistItems?: Prisma.ChecklistItemUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutUserInput = {
@@ -624,6 +1040,10 @@ export type ProjectUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutProjectNestedInput
   checklistItems?: Prisma.ChecklistItemUncheckedUpdateManyWithoutProjectNestedInput
+  sharedBriefs?: Prisma.SharedBriefUncheckedUpdateManyWithoutProjectNestedInput
+  clientResponses?: Prisma.ClientResponseUncheckedUpdateManyWithoutProjectNestedInput
+  requirementApprovals?: Prisma.RequirementApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  decisionRecords?: Prisma.DecisionRecordUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutUserInput = {
@@ -642,11 +1062,19 @@ export type ProjectUncheckedUpdateManyWithoutUserInput = {
 export type ProjectCountOutputType = {
   analyses: number
   checklistItems: number
+  sharedBriefs: number
+  clientResponses: number
+  requirementApprovals: number
+  decisionRecords: number
 }
 
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   analyses?: boolean | ProjectCountOutputTypeCountAnalysesArgs
   checklistItems?: boolean | ProjectCountOutputTypeCountChecklistItemsArgs
+  sharedBriefs?: boolean | ProjectCountOutputTypeCountSharedBriefsArgs
+  clientResponses?: boolean | ProjectCountOutputTypeCountClientResponsesArgs
+  requirementApprovals?: boolean | ProjectCountOutputTypeCountRequirementApprovalsArgs
+  decisionRecords?: boolean | ProjectCountOutputTypeCountDecisionRecordsArgs
 }
 
 /**
@@ -673,6 +1101,34 @@ export type ProjectCountOutputTypeCountChecklistItemsArgs<ExtArgs extends runtim
   where?: Prisma.ChecklistItemWhereInput
 }
 
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountSharedBriefsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SharedBriefWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountClientResponsesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClientResponseWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountRequirementApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RequirementApprovalWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountDecisionRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DecisionRecordWhereInput
+}
+
 
 export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -684,6 +1140,10 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   analyses?: boolean | Prisma.Project$analysesArgs<ExtArgs>
   checklistItems?: boolean | Prisma.Project$checklistItemsArgs<ExtArgs>
+  sharedBriefs?: boolean | Prisma.Project$sharedBriefsArgs<ExtArgs>
+  clientResponses?: boolean | Prisma.Project$clientResponsesArgs<ExtArgs>
+  requirementApprovals?: boolean | Prisma.Project$requirementApprovalsArgs<ExtArgs>
+  decisionRecords?: boolean | Prisma.Project$decisionRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -721,6 +1181,10 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   analyses?: boolean | Prisma.Project$analysesArgs<ExtArgs>
   checklistItems?: boolean | Prisma.Project$checklistItemsArgs<ExtArgs>
+  sharedBriefs?: boolean | Prisma.Project$sharedBriefsArgs<ExtArgs>
+  clientResponses?: boolean | Prisma.Project$clientResponsesArgs<ExtArgs>
+  requirementApprovals?: boolean | Prisma.Project$requirementApprovalsArgs<ExtArgs>
+  decisionRecords?: boolean | Prisma.Project$decisionRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -736,6 +1200,10 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     user: Prisma.$UserPayload<ExtArgs>
     analyses: Prisma.$AnalysisPayload<ExtArgs>[]
     checklistItems: Prisma.$ChecklistItemPayload<ExtArgs>[]
+    sharedBriefs: Prisma.$SharedBriefPayload<ExtArgs>[]
+    clientResponses: Prisma.$ClientResponsePayload<ExtArgs>[]
+    requirementApprovals: Prisma.$RequirementApprovalPayload<ExtArgs>[]
+    decisionRecords: Prisma.$DecisionRecordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1141,6 +1609,10 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   analyses<T extends Prisma.Project$analysesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$analysesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   checklistItems<T extends Prisma.Project$checklistItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$checklistItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChecklistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sharedBriefs<T extends Prisma.Project$sharedBriefsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$sharedBriefsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SharedBriefPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  clientResponses<T extends Prisma.Project$clientResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$clientResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClientResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requirementApprovals<T extends Prisma.Project$requirementApprovalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$requirementApprovalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RequirementApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  decisionRecords<T extends Prisma.Project$decisionRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$decisionRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DecisionRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1622,6 +2094,102 @@ export type Project$checklistItemsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.ChecklistItemScalarFieldEnum | Prisma.ChecklistItemScalarFieldEnum[]
+}
+
+/**
+ * Project.sharedBriefs
+ */
+export type Project$sharedBriefsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SharedBrief
+   */
+  select?: Prisma.SharedBriefSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SharedBrief
+   */
+  omit?: Prisma.SharedBriefOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SharedBriefInclude<ExtArgs> | null
+  where?: Prisma.SharedBriefWhereInput
+  orderBy?: Prisma.SharedBriefOrderByWithRelationInput | Prisma.SharedBriefOrderByWithRelationInput[]
+  cursor?: Prisma.SharedBriefWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SharedBriefScalarFieldEnum | Prisma.SharedBriefScalarFieldEnum[]
+}
+
+/**
+ * Project.clientResponses
+ */
+export type Project$clientResponsesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClientResponse
+   */
+  select?: Prisma.ClientResponseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClientResponse
+   */
+  omit?: Prisma.ClientResponseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClientResponseInclude<ExtArgs> | null
+  where?: Prisma.ClientResponseWhereInput
+  orderBy?: Prisma.ClientResponseOrderByWithRelationInput | Prisma.ClientResponseOrderByWithRelationInput[]
+  cursor?: Prisma.ClientResponseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClientResponseScalarFieldEnum | Prisma.ClientResponseScalarFieldEnum[]
+}
+
+/**
+ * Project.requirementApprovals
+ */
+export type Project$requirementApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RequirementApproval
+   */
+  select?: Prisma.RequirementApprovalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RequirementApproval
+   */
+  omit?: Prisma.RequirementApprovalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RequirementApprovalInclude<ExtArgs> | null
+  where?: Prisma.RequirementApprovalWhereInput
+  orderBy?: Prisma.RequirementApprovalOrderByWithRelationInput | Prisma.RequirementApprovalOrderByWithRelationInput[]
+  cursor?: Prisma.RequirementApprovalWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RequirementApprovalScalarFieldEnum | Prisma.RequirementApprovalScalarFieldEnum[]
+}
+
+/**
+ * Project.decisionRecords
+ */
+export type Project$decisionRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DecisionRecord
+   */
+  select?: Prisma.DecisionRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DecisionRecord
+   */
+  omit?: Prisma.DecisionRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DecisionRecordInclude<ExtArgs> | null
+  where?: Prisma.DecisionRecordWhereInput
+  orderBy?: Prisma.DecisionRecordOrderByWithRelationInput | Prisma.DecisionRecordOrderByWithRelationInput[]
+  cursor?: Prisma.DecisionRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DecisionRecordScalarFieldEnum | Prisma.DecisionRecordScalarFieldEnum[]
 }
 
 /**

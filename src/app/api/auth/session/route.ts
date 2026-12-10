@@ -31,9 +31,18 @@ export async function GET(req: Request) {
     }
 
     const existing = getSessionFromRequest(req);
+    const headerEmail = req.headers
+      .get("x-briefready-workspace-email")
+      ?.trim()
+      .toLowerCase();
+    const validHeaderEmail =
+      headerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(headerEmail)
+        ? headerEmail
+        : undefined;
+
     const user = await findOrCreateWorkspaceUser({
       userId: existing?.userId,
-      email: existing?.email,
+      email: existing?.email ?? validHeaderEmail,
     });
 
     const payload: SessionPayload = {

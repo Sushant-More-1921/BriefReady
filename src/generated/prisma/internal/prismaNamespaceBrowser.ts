@@ -54,7 +54,11 @@ export const ModelName = {
   User: 'User',
   Project: 'Project',
   Analysis: 'Analysis',
-  ChecklistItem: 'ChecklistItem'
+  ChecklistItem: 'ChecklistItem',
+  SharedBrief: 'SharedBrief',
+  ClientResponse: 'ClientResponse',
+  RequirementApproval: 'RequirementApproval',
+  DecisionRecord: 'DecisionRecord'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -75,8 +79,8 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const UserScalarFieldEnum = {
   id: 'id',
-  name: 'name',
   email: 'email',
+  name: 'name',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -124,6 +128,77 @@ export const ChecklistItemScalarFieldEnum = {
 } as const
 
 export type ChecklistItemScalarFieldEnum = (typeof ChecklistItemScalarFieldEnum)[keyof typeof ChecklistItemScalarFieldEnum]
+
+
+export const SharedBriefScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  tokenHash: 'tokenHash',
+  encryptedToken: 'encryptedToken',
+  isActive: 'isActive',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SharedBriefScalarFieldEnum = (typeof SharedBriefScalarFieldEnum)[keyof typeof SharedBriefScalarFieldEnum]
+
+
+export const ClientResponseScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  sharedBriefId: 'sharedBriefId',
+  questionId: 'questionId',
+  questionText: 'questionText',
+  relatedRequirement: 'relatedRequirement',
+  status: 'status',
+  responseText: 'responseText',
+  responderName: 'responderName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClientResponseScalarFieldEnum = (typeof ClientResponseScalarFieldEnum)[keyof typeof ClientResponseScalarFieldEnum]
+
+
+export const RequirementApprovalScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  sharedBriefId: 'sharedBriefId',
+  requirementId: 'requirementId',
+  requirementTitle: 'requirementTitle',
+  status: 'status',
+  comment: 'comment',
+  decisionMaker: 'decisionMaker',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RequirementApprovalScalarFieldEnum = (typeof RequirementApprovalScalarFieldEnum)[keyof typeof RequirementApprovalScalarFieldEnum]
+
+
+export const DecisionRecordScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  sharedBriefId: 'sharedBriefId',
+  requirementId: 'requirementId',
+  requirementTitle: 'requirementTitle',
+  previousStatus: 'previousStatus',
+  newStatus: 'newStatus',
+  decisionStatus: 'decisionStatus',
+  comment: 'comment',
+  decisionMaker: 'decisionMaker',
+  createdAt: 'createdAt'
+} as const
+
+export type DecisionRecordScalarFieldEnum = (typeof DecisionRecordScalarFieldEnum)[keyof typeof DecisionRecordScalarFieldEnum]
 
 
 export const SortOrder = {

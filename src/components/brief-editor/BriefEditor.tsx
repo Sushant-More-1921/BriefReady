@@ -1,7 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Plus,
+  RotateCcw,
+  Save,
+  Share2,
+  Trash2,
+} from "lucide-react";
+import { ShareBriefPanel } from "@/components/collaboration/ShareBriefPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
@@ -115,6 +124,7 @@ export function BriefEditor({
 
   const [saving, setSaving] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const [showSharePanel, setShowSharePanel] = React.useState(false);
   const [statusMessage, setStatusMessage] = React.useState<{
     type: "success" | "error";
     text: string;
@@ -260,6 +270,15 @@ export function BriefEditor({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowSharePanel((v) => !v)}
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            Share Brief
+          </Button>
           <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
             {copied ? (
               <>
@@ -300,6 +319,10 @@ export function BriefEditor({
         >
           {statusMessage.text}
         </div>
+      )}
+
+      {showSharePanel && (
+        <ShareBriefPanel projectId={projectId} analysisId={analysisId} />
       )}
 
       {/* Clean document sheet */}

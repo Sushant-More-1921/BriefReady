@@ -19,12 +19,18 @@ import { AnalysisView } from "@/components/analysis/AnalysisView";
 import { QuestionsView } from "@/components/analysis/QuestionsView";
 import { BriefEditor } from "@/components/brief-editor/BriefEditor";
 import { ChecklistManager } from "@/components/checklist/ChecklistManager";
+import { CollaborationDashboard } from "@/components/collaboration/CollaborationDashboard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
 import type { AnalysisDTO, ProjectDetailDTO } from "@/types/project";
 
-export type WorkspaceTab = "analysis" | "brief" | "questions" | "checklist";
+export type WorkspaceTab =
+  | "analysis"
+  | "brief"
+  | "questions"
+  | "checklist"
+  | "collaboration";
 
 interface ProjectWorkspaceClientProps {
   projectId: string;
@@ -237,6 +243,11 @@ export function ProjectWorkspaceClient({
       label: "Checklist",
       href: `/dashboard/projects/${project.id}/checklist`,
       count: project.checklistItems.length,
+    },
+    {
+      key: "collaboration",
+      label: "Collaboration",
+      href: `/dashboard/projects/${project.id}/collaboration`,
     },
   ];
 
@@ -554,6 +565,14 @@ export function ProjectWorkspaceClient({
               prev ? { ...prev, checklistItems: items } : prev
             )
           }
+        />
+      )}
+
+      {activeTab === "collaboration" && (
+        <CollaborationDashboard
+          key={`${project.id}-${activeAnalysis?.id ?? "none"}`}
+          projectId={project.id}
+          analysisId={activeAnalysis?.id}
         />
       )}
     </div>

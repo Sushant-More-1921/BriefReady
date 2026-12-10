@@ -400,7 +400,11 @@ export const ModelName = {
   User: 'User',
   Project: 'Project',
   Analysis: 'Analysis',
-  ChecklistItem: 'ChecklistItem'
+  ChecklistItem: 'ChecklistItem',
+  SharedBrief: 'SharedBrief',
+  ClientResponse: 'ClientResponse',
+  RequirementApproval: 'RequirementApproval',
+  DecisionRecord: 'DecisionRecord'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -416,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "project" | "analysis" | "checklistItem"
+    modelProps: "user" | "project" | "analysis" | "checklistItem" | "sharedBrief" | "clientResponse" | "requirementApproval" | "decisionRecord"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -716,6 +720,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SharedBrief: {
+      payload: Prisma.$SharedBriefPayload<ExtArgs>
+      fields: Prisma.SharedBriefFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SharedBriefFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SharedBriefFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload>
+        }
+        findFirst: {
+          args: Prisma.SharedBriefFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SharedBriefFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload>
+        }
+        findMany: {
+          args: Prisma.SharedBriefFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload>[]
+        }
+        create: {
+          args: Prisma.SharedBriefCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload>
+        }
+        createMany: {
+          args: Prisma.SharedBriefCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SharedBriefCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload>[]
+        }
+        delete: {
+          args: Prisma.SharedBriefDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload>
+        }
+        update: {
+          args: Prisma.SharedBriefUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload>
+        }
+        deleteMany: {
+          args: Prisma.SharedBriefDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SharedBriefUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SharedBriefUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload>[]
+        }
+        upsert: {
+          args: Prisma.SharedBriefUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SharedBriefPayload>
+        }
+        aggregate: {
+          args: Prisma.SharedBriefAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSharedBrief>
+        }
+        groupBy: {
+          args: Prisma.SharedBriefGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SharedBriefGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SharedBriefCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SharedBriefCountAggregateOutputType> | number
+        }
+      }
+    }
+    ClientResponse: {
+      payload: Prisma.$ClientResponsePayload<ExtArgs>
+      fields: Prisma.ClientResponseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ClientResponseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ClientResponseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload>
+        }
+        findFirst: {
+          args: Prisma.ClientResponseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ClientResponseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload>
+        }
+        findMany: {
+          args: Prisma.ClientResponseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload>[]
+        }
+        create: {
+          args: Prisma.ClientResponseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload>
+        }
+        createMany: {
+          args: Prisma.ClientResponseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ClientResponseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload>[]
+        }
+        delete: {
+          args: Prisma.ClientResponseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload>
+        }
+        update: {
+          args: Prisma.ClientResponseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload>
+        }
+        deleteMany: {
+          args: Prisma.ClientResponseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ClientResponseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ClientResponseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload>[]
+        }
+        upsert: {
+          args: Prisma.ClientResponseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientResponsePayload>
+        }
+        aggregate: {
+          args: Prisma.ClientResponseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateClientResponse>
+        }
+        groupBy: {
+          args: Prisma.ClientResponseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClientResponseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ClientResponseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClientResponseCountAggregateOutputType> | number
+        }
+      }
+    }
+    RequirementApproval: {
+      payload: Prisma.$RequirementApprovalPayload<ExtArgs>
+      fields: Prisma.RequirementApprovalFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RequirementApprovalFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RequirementApprovalFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload>
+        }
+        findFirst: {
+          args: Prisma.RequirementApprovalFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RequirementApprovalFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload>
+        }
+        findMany: {
+          args: Prisma.RequirementApprovalFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload>[]
+        }
+        create: {
+          args: Prisma.RequirementApprovalCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload>
+        }
+        createMany: {
+          args: Prisma.RequirementApprovalCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RequirementApprovalCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload>[]
+        }
+        delete: {
+          args: Prisma.RequirementApprovalDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload>
+        }
+        update: {
+          args: Prisma.RequirementApprovalUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload>
+        }
+        deleteMany: {
+          args: Prisma.RequirementApprovalDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RequirementApprovalUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RequirementApprovalUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload>[]
+        }
+        upsert: {
+          args: Prisma.RequirementApprovalUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RequirementApprovalPayload>
+        }
+        aggregate: {
+          args: Prisma.RequirementApprovalAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRequirementApproval>
+        }
+        groupBy: {
+          args: Prisma.RequirementApprovalGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RequirementApprovalGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RequirementApprovalCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RequirementApprovalCountAggregateOutputType> | number
+        }
+      }
+    }
+    DecisionRecord: {
+      payload: Prisma.$DecisionRecordPayload<ExtArgs>
+      fields: Prisma.DecisionRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DecisionRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DecisionRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.DecisionRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DecisionRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload>
+        }
+        findMany: {
+          args: Prisma.DecisionRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload>[]
+        }
+        create: {
+          args: Prisma.DecisionRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload>
+        }
+        createMany: {
+          args: Prisma.DecisionRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DecisionRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.DecisionRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload>
+        }
+        update: {
+          args: Prisma.DecisionRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.DecisionRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DecisionRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DecisionRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.DecisionRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DecisionRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.DecisionRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDecisionRecord>
+        }
+        groupBy: {
+          args: Prisma.DecisionRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DecisionRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DecisionRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DecisionRecordCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -757,8 +1057,8 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const UserScalarFieldEnum = {
   id: 'id',
-  name: 'name',
   email: 'email',
+  name: 'name',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -806,6 +1106,77 @@ export const ChecklistItemScalarFieldEnum = {
 } as const
 
 export type ChecklistItemScalarFieldEnum = (typeof ChecklistItemScalarFieldEnum)[keyof typeof ChecklistItemScalarFieldEnum]
+
+
+export const SharedBriefScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  tokenHash: 'tokenHash',
+  encryptedToken: 'encryptedToken',
+  isActive: 'isActive',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SharedBriefScalarFieldEnum = (typeof SharedBriefScalarFieldEnum)[keyof typeof SharedBriefScalarFieldEnum]
+
+
+export const ClientResponseScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  sharedBriefId: 'sharedBriefId',
+  questionId: 'questionId',
+  questionText: 'questionText',
+  relatedRequirement: 'relatedRequirement',
+  status: 'status',
+  responseText: 'responseText',
+  responderName: 'responderName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClientResponseScalarFieldEnum = (typeof ClientResponseScalarFieldEnum)[keyof typeof ClientResponseScalarFieldEnum]
+
+
+export const RequirementApprovalScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  sharedBriefId: 'sharedBriefId',
+  requirementId: 'requirementId',
+  requirementTitle: 'requirementTitle',
+  status: 'status',
+  comment: 'comment',
+  decisionMaker: 'decisionMaker',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RequirementApprovalScalarFieldEnum = (typeof RequirementApprovalScalarFieldEnum)[keyof typeof RequirementApprovalScalarFieldEnum]
+
+
+export const DecisionRecordScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  analysisId: 'analysisId',
+  sharedBriefId: 'sharedBriefId',
+  requirementId: 'requirementId',
+  requirementTitle: 'requirementTitle',
+  previousStatus: 'previousStatus',
+  newStatus: 'newStatus',
+  decisionStatus: 'decisionStatus',
+  comment: 'comment',
+  decisionMaker: 'decisionMaker',
+  createdAt: 'createdAt'
+} as const
+
+export type DecisionRecordScalarFieldEnum = (typeof DecisionRecordScalarFieldEnum)[keyof typeof DecisionRecordScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1093,6 +1464,10 @@ export type GlobalOmitConfig = {
   project?: Prisma.ProjectOmit
   analysis?: Prisma.AnalysisOmit
   checklistItem?: Prisma.ChecklistItemOmit
+  sharedBrief?: Prisma.SharedBriefOmit
+  clientResponse?: Prisma.ClientResponseOmit
+  requirementApproval?: Prisma.RequirementApprovalOmit
+  decisionRecord?: Prisma.DecisionRecordOmit
 }
 
 /* Types for Logging */

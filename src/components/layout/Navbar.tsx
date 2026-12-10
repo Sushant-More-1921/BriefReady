@@ -7,9 +7,32 @@ import { Menu, Plus, UserCheck, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  restoreOrInitWorkspaceSession,
+  setStoredWorkspaceUser,
+} from "@/lib/security/workspace-storage";
 
 export function Navbar() {
   const pathname = usePathname();
+  if (pathname.startsWith("/share")) {
+    return (
+      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white">
+        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <BrandLogo variant="full" size="md" />
+          </div>
+          <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#64748B]">
+            Client Brief Review
+          </span>
+        </div>
+      </header>
+    );
+  }
+
+  return <OwnerNavbar pathname={pathname} />;
+}
+
+function OwnerNavbar({ pathname }: { pathname: string }) {
   const [userEmail, setUserEmail] = React.useState<string | null>(null);
   const [showWorkspaceModal, setShowWorkspaceModal] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -19,11 +42,10 @@ export function Navbar() {
 
   React.useEffect(() => {
     let active = true;
-    fetch("/api/auth/session")
-      .then((r) => r.json())
-      .then((json) => {
-        if (active && json?.success && json.data?.user?.email) {
-          setUserEmail(json.data.user.email);
+    restoreOrInitWorkspaceSession()
+      .then((result) => {
+        if (active && result.ok && result.user?.email) {
+          setUserEmail(result.user.email);
         }
       })
       .catch(() => {});
@@ -46,6 +68,9 @@ export function Navbar() {
       const json = await res.json();
       if (!res.ok || !json.success) {
         throw new Error(json?.error?.message || "Could not switch workspace.");
+      }
+      if (json.data?.user?.id && json.data?.user?.email) {
+        setStoredWorkspaceUser(json.data.user);
       }
       setUserEmail(json.data.user.email);
       setShowWorkspaceModal(false);

@@ -13,6 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { restoreOrInitWorkspaceSession } from "@/lib/security/workspace-storage";
 import type { ProjectSummaryDTO } from "@/types/project";
 
 export function DashboardClient() {
@@ -25,15 +26,11 @@ export function DashboardClient() {
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
 
   const fetchProjectsData = React.useCallback(async () => {
-    const sessionRes = await fetch("/api/auth/session");
-    const sessionJson = await sessionRes.json();
-    if (!sessionRes.ok || !sessionJson.success) {
+    const sessionResult = await restoreOrInitWorkspaceSession();
+    if (!sessionResult.ok) {
       return {
-        error: {
-          code: sessionJson?.error?.code as string | undefined,
-          message:
-            (sessionJson?.error?.message as string) ||
-            "Unable to initialize workspace session.",
+        error: sessionResult.error ?? {
+          message: "Unable to initialize workspace session.",
         },
         projects: null,
       };
