@@ -1,9 +1,8 @@
-import { hashPassword } from "@/lib/auth/password";
+import { classifySupabaseAuthError } from "@/lib/auth/errors";
 import {
   createSupabaseServerAuthClient,
   isSupabaseAuthConfigured,
 } from "@/lib/auth/supabase";
-import { getDb } from "@/lib/db";
 import {
   apiError,
   apiSuccess,
@@ -25,38 +24,33 @@ export async function POST(req: Request) {
 
     if (!isSupabaseAuthConfigured()) {
       return apiError(
-        "EMAIL_RESET_UNAVAILABLE",
-        "Supabase password recovery requires NEXT_PUBLIC_SUPABASE_ANON_KEY (Publishable or Anon key) in .env.",
-        503
+        "AUTH_UNAVAILABLE",
+        "Authentication is temporarily unavailable. Please try again later or continue using Try BriefReady.",
+        503,
+        { retryable: true }
       );
     }
 
     const supabase = createSupabaseServerAuthClient(parsed.data.accessToken);
-    const { data, error } = await supabase.auth.updateUser({
-      password: parsed.data.password,
-    });
-
-    if (error || !data.user) {
-      return apiError(
-        "RESET_FAILED",
-        error?.message || "Recovery link is invalid or has expired.",
-        400
-      );
+    let updateResult: Awaited<ReturnType<typeof supabase.auth.updateUser>>;
+    try {
+      updateResult = await supabase.auth.updateUser({
+        password: parsed.data.password,
+      });
+    } catch (networkErr) {
+      const classified = classifySupabaseAuthError(networkErr, "reset");
+      return apiError(classified.code, classified.message, classified.status, {
+        retryable: classified.retryable,
+      });
     }
 
-    if (data.user.email) {
-      const db = getDb();
-      await db.user.updateMany({
-        where: {
-          OR: [
-            { supabaseUserId: data.user.id },
-            { email: data.user.email.toLowerCase() },
-          ],
-        },
-        data: {
-          passwordHash: hashPassword(parsed.data.password),
-          supabaseUserId: data.user.id,
-        },
+    if (updateResult.error || !updateResult.data.user) {
+      const classified = classifySupabaseAuthError(
+        updateResult.error || { code: "invalid_reset_link" },
+        "reset"
+      );
+      return apiError(classified.code, classified.message, classified.status, {
+        retryable: classified.retryable,
       });
     }
 

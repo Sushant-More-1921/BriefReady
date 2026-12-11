@@ -5,6 +5,7 @@ import {
   getDb,
   ProjectForbiddenError,
   ProjectNotFoundError,
+  withDbRetry,
 } from "@/lib/db";
 import type {
   ProjectBrief,
@@ -317,25 +318,26 @@ function buildScopeChangeRows(params: {
 
 export async function listVersionsWorkspace(
   params: { projectId: string; userId: string },
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<VersionsWorkspaceDTO> {
-  const [project, analysisCount, versions, briefVersions, comparisons, scopeChanges] =
-    await Promise.all([
-      db.project.findUnique({
+  const runRead = async () => {
+    const client = db ?? getDb();
+    return Promise.all([
+      client.project.findUnique({
         where: { id: params.projectId },
         select: { id: true, userId: true, name: true },
       }),
-      db.analysis.count({ where: { projectId: params.projectId } }),
-      db.requestVersion.findMany({
+      client.analysis.count({ where: { projectId: params.projectId } }),
+      client.requestVersion.findMany({
         where: { projectId: params.projectId },
         orderBy: { versionNumber: "desc" },
       }),
-      db.briefVersion.findMany({
+      client.briefVersion.findMany({
         where: { projectId: params.projectId },
         orderBy: { versionNumber: "desc" },
         include: { requestVersion: { select: { versionNumber: true } } },
       }),
-      db.versionComparison.findMany({
+      client.versionComparison.findMany({
         where: { projectId: params.projectId },
         orderBy: { createdAt: "desc" },
         include: {
@@ -344,24 +346,34 @@ export async function listVersionsWorkspace(
           scopeChanges: { orderBy: { createdAt: "asc" } },
         },
       }),
-      db.scopeChange.findMany({
+      client.scopeChange.findMany({
         where: { projectId: params.projectId },
         orderBy: { createdAt: "desc" },
       }),
     ]);
+  };
+  const [
+    project,
+    analysisCount,
+    versions,
+    briefVersions,
+    comparisons,
+    scopeChanges,
+  ] = db ? await runRead() : await withDbRetry(runRead);
 
   if (!project) throw new ProjectNotFoundError();
   if (project.userId !== params.userId) throw new ProjectForbiddenError();
 
   // Only run backfill if versions haven't been synced yet
   if (versions.length === 0 || versions.length < analysisCount) {
-    await ensureInitialVersionsForProject(params.projectId, db);
+    const syncClient = db ?? getDb();
+    await ensureInitialVersionsForProject(params.projectId, syncClient);
     const [freshVersions, freshBriefs] = await Promise.all([
-      db.requestVersion.findMany({
+      syncClient.requestVersion.findMany({
         where: { projectId: params.projectId },
         orderBy: { versionNumber: "desc" },
       }),
-      db.briefVersion.findMany({
+      syncClient.briefVersion.findMany({
         where: { projectId: params.projectId },
         orderBy: { versionNumber: "desc" },
         include: { requestVersion: { select: { versionNumber: true } } },

@@ -1,5 +1,4 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 
 export const SESSION_COOKIE_NAME = "briefready_session";
@@ -94,12 +93,6 @@ export function verifySessionToken(
   } catch {
     return null;
   }
-}
-
-export async function getSessionFromCookies(): Promise<SessionPayload | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  return verifySessionToken(token);
 }
 
 export function parseCookieHeader(

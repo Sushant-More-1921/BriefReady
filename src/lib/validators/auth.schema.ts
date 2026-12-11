@@ -34,6 +34,17 @@ export const ForgotPasswordInputSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address."),
 });
 
+export const ResendVerificationInputSchema = z.object({
+  email: z.string().trim().email("Please enter a valid email address."),
+});
+
+export const OAuthSessionInputSchema = z.object({
+  accessToken: z
+    .string()
+    .trim()
+    .min(10, "Invalid OAuth access token."),
+});
+
 export const UpdateProfileInputSchema = z.object({
   fullName: z
     .string()

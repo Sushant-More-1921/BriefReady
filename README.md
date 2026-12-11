@@ -5,15 +5,15 @@
 ## Tech Stack
 
 <p align="left">
-  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,prisma,postgres,supabase,vitest,vercel" alt="Tech Stack Icons" />
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,prisma,postgres,supabase,vercel" alt="Tech Stack Icons" />
 </p>
 
 - **Framework & Runtime:** Next.js 16 (App Router, Turbopack), React 19, TypeScript
 - **Styling & UI:** Tailwind CSS v4, Lucide Icons, `clsx`, `tailwind-merge`, `class-variance-authority`
 - **AI Orchestration (Server-Side):** Groq (`openai/gpt-oss-120b` primary, `qwen/qwen3.8-27b` fallback) with automatic server-side fallback to Google Gemini (`gemini-3.5-flash-lite`, `@google/genai`)
-- **Database & ORM:** Supabase PostgreSQL with Row-Level Security (RLS), Prisma 7 (`@prisma/adapter-pg`, `pg`)
-- **Authentication & Security:** Supabase Auth (`@supabase/supabase-js`) with built-in PostgreSQL password auth (`scrypt` + HMAC-signed `HttpOnly` session cookies), rate limiting, and per-user ownership isolation
-- **Validation & Testing:** Zod v4, Vitest, ESLint
+- **Database & Resilience:** Supabase PostgreSQL with Row-Level Security (RLS), Prisma 7 (`@prisma/adapter-pg`, `pg`), connection pooling with automatic transient-error retry (`withDbRetry`), and client-side `sessionStorage` + in-memory page caching with hover prefetching
+- **Authentication & Email Backup:** Supabase Auth (`@supabase/supabase-js` — Email/Password & Google OAuth 2.0 PKCE), Resend Custom SMTP (`smtp.resend.com`) for verification/reset email delivery (`supabase/templates/`), HMAC-signed `HttpOnly` session cookies, rate limiting, and per-user ownership isolation
+- **Validation & Linting:** Zod v4, ESLint
 
 ## Home Screen
 
@@ -41,9 +41,11 @@
 - **Project Risk Identification:** Flags potential scope, dependency, timeline, and integration risks with levels (`Low`, `Medium`, `High`), mitigations, and review statuses.
 - **Definition of Done (DoD):** Generates editable, measurable completion criteria linked to confirmed requirements with live completion progress tracking.
 
-### Authentication, Guest Mode & Migration
-- **Try BriefReady (Guest Mode):** Immediate access without an account using `localStorage` persistence for projects, analyses, briefs, and checklists.
-- **Authenticated Mode & Migration:** Email/password Sign Up, Sign In, Forgot Password, Profile management, and idempotent one-click migration of local Guest Mode projects into the authenticated user's private database workspace.
+### Authentication, Resend Email Backup, Google Sign-In & Migration
+- **Supabase Auth (Single Authority):** Email/password registration, email verification, resend verification, sign-in, password recovery (`/auth/callback`), in-app password updates, and profile management backed by `HttpOnly` session cookies and PostgreSQL RLS.
+- **Resend Email Delivery Integration:** Uses Resend via Supabase Custom SMTP with responsive BriefReady-branded HTML templates (`supabase/templates/`) for signup verification, password reset, and email change confirmation, paired with categorized error handling for rate limits and delivery failures.
+- **Google Sign-In (`Continue with Google`):** PKCE OAuth flow via Google Cloud Console and Supabase Auth with open-redirect guards, strict `supabaseUserId` identity matching, and OAuth cancellation/failure recovery.
+- **Try BriefReady (Guest Mode) & Migration:** Unauthenticated `localStorage` access remains available at all times (even during auth/email outages), with idempotent migration of local projects after Email/Password or Google sign-in.
 
 ## Project Structure
 
@@ -54,8 +56,8 @@ src/
 │                        # collaboration, dashboard, intelligence, versions, workspace)
 ├── lib/
 │   ├── ai/              # Groq & Gemini clients, provider fallback, analyzer, prompts
-│   ├── auth/            # Supabase Auth, scrypt password hashing, user sync & migration
-│   ├── cache/           # Client workspace cache for fast tab transitions
+│   ├── auth/            # Supabase Auth clients, error classifier, user sync & migration
+│   ├── cache/           # Client workspace and session cache for fast transitions
 │   ├── collaboration/   # Share links, client responses, approvals, decision history
 │   ├── evidence/        # Verbatim evidence verification engine
 │   ├── generators/      # Brief, checklist, and question generators
@@ -64,8 +66,10 @@ src/
 │   ├── projects/        # Database repository layer and TXT/MD exporters
 │   ├── security/        # Session cookies, rate limiting, API error mapping
 │   ├── validators/      # Zod schemas
-│   └── versions/        # Request/brief versioning, comparison, scope detection
-└── __tests__/           # Vitest unit, integration, and API route tests
+│   ├── versions/        # Request/brief versioning, comparison, scope detection
+│   └── use-delayed-skeleton.ts  # 150ms delayed loading skeleton hook
+supabase/
+└── templates/           # BriefReady HTML templates for Resend/Supabase SMTP emails
 ```
 
 ## Environment Configuration
@@ -84,10 +88,14 @@ DIRECT_URL="your_postgres_direct_url"
 
 SESSION_SECRET="your_session_secret"
 
-# Optional: enables Supabase Auth (falls back to PostgreSQL password auth if omitted)
+# Supabase Auth (Email/Password + Google OAuth)
 NEXT_PUBLIC_SUPABASE_URL="https://your-project-ref.supabase.co"
-NEXT_PUBLIC_SUPABASE_ANON_KEY="your_supabase_anon_key"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your_supabase_publishable_or_anon_key"
 ```
+
+### Supabase Auth, Resend SMTP & Google OAuth Setup
+- **Resend SMTP:** Configure Resend (`smtp.resend.com`, port `465`, user `resend`, password `<RESEND_API_KEY>`) under **Supabase → Authentication → Emails → Custom SMTP** and paste the HTML templates from `supabase/templates/`.
+- **Google OAuth:** Create a Web OAuth client in Google Cloud Console with callback `https://<project-ref>.supabase.co/auth/v1/callback`, enable Google under **Supabase → Authentication → Providers**, and add `http://localhost:3000/auth/callback` plus your production `/auth/callback` URL to **Redirect URLs**.
 
 ## Getting Started
 
@@ -106,7 +114,6 @@ npm run dev
 ## Verification
 
 ```bash
-npm test            # Run Vitest suite
 npx tsc --noEmit    # TypeScript check
 npm run lint        # ESLint check
 npm run build       # Production build

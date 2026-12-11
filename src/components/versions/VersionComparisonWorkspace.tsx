@@ -25,6 +25,7 @@ import {
   getWorkspaceCache,
   setWorkspaceCache,
 } from "@/lib/cache/workspace-cache";
+import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 import type {
   BriefDiffDTO,
   BriefVersionDTO,
@@ -70,6 +71,7 @@ export function VersionComparisonWorkspace({
     cachedWorkspace
   );
   const [loading, setLoading] = React.useState(!cachedWorkspace);
+  const showSkeleton = useDelayedSkeleton(loading, 150);
   const [error, setError] = React.useState<string | null>(null);
 
   // Submit new request version state
@@ -361,6 +363,9 @@ export function VersionComparisonWorkspace({
   };
 
   if (loading) {
+    if (!showSkeleton) {
+      return null;
+    }
     return (
       <div className="space-y-4">
         <div className="h-44 rounded-xl border border-[#E2E8F0] bg-white animate-pulse" />

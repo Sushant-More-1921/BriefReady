@@ -1,9 +1,8 @@
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { classifySupabaseAuthError } from "@/lib/auth/errors";
 import {
   createSupabaseServerAuthClient,
   isSupabaseAuthConfigured,
 } from "@/lib/auth/supabase";
-import { getDb, ProjectNotFoundError } from "@/lib/db";
 import {
   apiError,
   apiSuccess,
@@ -14,7 +13,7 @@ import {
   readValidatedJson,
   requireAuthenticatedSession,
 } from "@/lib/security/request";
-import { getSupabaseAccessTokenFromRequest } from "@/lib/security/session";
+import { attachSupabaseAccessCookie } from "@/lib/security/session";
 import { ChangePasswordInputSchema } from "@/lib/validators/auth.schema";
 
 export async function POST(req: Request) {
@@ -28,31 +27,35 @@ export async function POST(req: Request) {
     const parsed = await readValidatedJson(req, ChangePasswordInputSchema);
     if ("errorResponse" in parsed) return parsed.errorResponse;
 
-    const db = getDb();
-    const user = await db.user.findUnique({
-      where: { id: auth.session.userId },
-      select: {
-        id: true,
-        email: true,
-        passwordHash: true,
-        supabaseUserId: true,
-      },
-    });
-    if (!user) throw new ProjectNotFoundError("User account not found.");
-
-    let verified = false;
-    if (user.passwordHash) {
-      verified = verifyPassword(parsed.data.currentPassword, user.passwordHash);
-    } else if (isSupabaseAuthConfigured()) {
-      const supabase = createSupabaseServerAuthClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password: parsed.data.currentPassword,
-      });
-      verified = !error;
+    if (!isSupabaseAuthConfigured()) {
+      return apiError(
+        "AUTH_UNAVAILABLE",
+        "Authentication is temporarily unavailable. Please try again later or continue using Try BriefReady.",
+        503,
+        { retryable: true }
+      );
     }
 
-    if (!verified) {
+    const supabase = createSupabaseServerAuthClient();
+    let verifyResult: Awaited<
+      ReturnType<typeof supabase.auth.signInWithPassword>
+    >;
+    try {
+      verifyResult = await supabase.auth.signInWithPassword({
+        email: auth.session.email,
+        password: parsed.data.currentPassword,
+      });
+    } catch (networkErr) {
+      const classified = classifySupabaseAuthError(
+        networkErr,
+        "change-password"
+      );
+      return apiError(classified.code, classified.message, classified.status, {
+        retryable: classified.retryable,
+      });
+    }
+
+    if (verifyResult.error || !verifyResult.data.session?.access_token) {
       return apiError(
         "INVALID_PASSWORD",
         "Current password is incorrect.",
@@ -60,26 +63,26 @@ export async function POST(req: Request) {
       );
     }
 
-    const accessToken = getSupabaseAccessTokenFromRequest(req);
-    if (accessToken && isSupabaseAuthConfigured() && user.supabaseUserId) {
-      const supabase = createSupabaseServerAuthClient(accessToken);
-      const { error } = await supabase.auth.updateUser({
-        password: parsed.data.newPassword,
-      });
-      if (error) {
-        return apiError("PASSWORD_UPDATE_FAILED", error.message, 400);
-      }
-    }
-
-    await db.user.update({
-      where: { id: user.id },
-      data: { passwordHash: hashPassword(parsed.data.newPassword) },
+    const authedSupabase = createSupabaseServerAuthClient(
+      verifyResult.data.session.access_token
+    );
+    const { error } = await authedSupabase.auth.updateUser({
+      password: parsed.data.newPassword,
     });
 
-    return apiSuccess({
+    if (error) {
+      const classified = classifySupabaseAuthError(error, "change-password");
+      return apiError(classified.code, classified.message, classified.status, {
+        retryable: classified.retryable,
+      });
+    }
+
+    const res = apiSuccess({
       updated: true,
       message: "Password updated successfully.",
     });
+    attachSupabaseAccessCookie(res, verifyResult.data.session.access_token);
+    return res;
   } catch (error) {
     return handleRouteError(error);
   }

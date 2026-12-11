@@ -9,11 +9,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  fetchAuthSessionOnce,
   getWorkspaceCache,
   invalidateWorkspaceCache,
+  prefetchDashboardProjects,
   setWorkspaceCache,
 } from "@/lib/cache/workspace-cache";
 import { setAppUsageMode } from "@/lib/guest/storage";
+import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 
 interface AuthSessionUser {
   id: string;
@@ -56,6 +59,7 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
   const [sessionLoaded, setSessionLoaded] = React.useState(
     Boolean(cachedSession)
   );
+  const showAuthSkeleton = useDelayedSkeleton(!sessionLoaded, 150);
   const [showProfileModal, setShowProfileModal] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [profileNameDraft, setProfileNameDraft] = React.useState(
@@ -77,28 +81,19 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
   } | null>(null);
 
   React.useEffect(() => {
-    const existingCache = getWorkspaceCache<CachedSessionState>("auth:session");
-    if (existingCache) {
-      return;
-    }
-
     let active = true;
-    fetch("/api/auth/session")
-      .then((r) => r.json())
-      .then((json) => {
+    void fetchAuthSessionOnce()
+      .then((snapshot) => {
         if (!active) return;
-        if (json?.success && json.data?.authenticated && json.data?.user) {
-          const u = json.data.user as AuthSessionUser;
-          setWorkspaceCache<CachedSessionState>("auth:session", { user: u });
-          setAuthUser(u);
-          setProfileNameDraft(u.fullName || "BriefReady User");
+        if (snapshot?.authenticated && snapshot.user) {
+          setAuthUser(snapshot.user);
+          setProfileNameDraft(snapshot.user.fullName || "BriefReady User");
           setAppUsageMode("authenticated");
+          prefetchDashboardProjects();
         } else {
-          setWorkspaceCache<CachedSessionState>("auth:session", { user: null });
           setAuthUser(null);
         }
       })
-      .catch(() => {})
       .finally(() => {
         if (active) setSessionLoaded(true);
       });
@@ -147,6 +142,7 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
       if (!res.ok || !json.success) {
         throw new Error(json?.error?.message || "Failed to update profile.");
       }
+      invalidateWorkspaceCache("auth:session-full");
       setAuthUser((prev) => {
         const nextUser = prev
           ? { ...prev, fullName: json.data.profile.fullName }
@@ -266,6 +262,16 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
                   <Link
                     key={link.href}
                     href={link.href}
+                    onMouseEnter={() => {
+                      if (link.href === "/dashboard" && authUser) {
+                        prefetchDashboardProjects();
+                      }
+                    }}
+                    onFocus={() => {
+                      if (link.href === "/dashboard" && authUser) {
+                        prefetchDashboardProjects();
+                      }
+                    }}
                     className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                       isActive
                         ? "bg-[#F8FAFC] text-[#2563EB]"
@@ -281,9 +287,11 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
 
           <div className="flex items-center gap-2.5">
             {!sessionLoaded ? (
-              <div className="hidden md:flex items-center gap-2">
-                <div className="h-7 w-28 rounded-md bg-slate-100 animate-pulse" />
-              </div>
+              showAuthSkeleton ? (
+                <div className="hidden md:flex items-center gap-2">
+                  <div className="h-7 w-28 rounded-md bg-slate-100 animate-pulse" />
+                </div>
+              ) : null
             ) : authUser ? (
               <button
                 type="button"

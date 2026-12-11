@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  fetchAuthSessionOnce,
   getWorkspaceCache,
-  setWorkspaceCache,
+  prefetchDashboardProjects,
 } from "@/lib/cache/workspace-cache";
 import { setAppUsageMode } from "@/lib/guest/storage";
+import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 
 export function EntryActions() {
   const router = useRouter();
@@ -19,21 +21,26 @@ export function EntryActions() {
   const [authenticated, setAuthenticated] = React.useState<boolean | null>(
     cachedAuth ? Boolean(cachedAuth.user) : null
   );
+  const showAuthSkeleton = useDelayedSkeleton(authenticated === null, 150);
 
   React.useEffect(() => {
-    if (getWorkspaceCache<{ user: unknown | null }>("auth:session")) {
-      return;
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.has("code") || sp.has("error") || sp.has("error_code")) {
+        window.location.replace(`/auth/callback${window.location.search}`);
+        return;
+      }
     }
+
+    router.prefetch("/dashboard/new");
+    router.prefetch("/auth");
+    router.prefetch("/dashboard");
+
     let active = true;
-    fetch("/api/auth/session")
-      .then((r) => r.json())
-      .then((json) => {
+    void fetchAuthSessionOnce()
+      .then((snapshot) => {
         if (!active) return;
-        const isAuthed = Boolean(json?.success && json.data?.authenticated);
-        setWorkspaceCache("auth:session", {
-          user: isAuthed ? json.data.user : null,
-        });
-        setAuthenticated(isAuthed);
+        setAuthenticated(Boolean(snapshot?.authenticated));
       })
       .catch(() => {
         if (active) setAuthenticated(false);
@@ -41,7 +48,7 @@ export function EntryActions() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [router]);
 
   const handleTryBriefReady = () => {
     setAppUsageMode("guest");
@@ -61,9 +68,15 @@ export function EntryActions() {
       </Button>
 
       {authenticated === null ? (
-        <div className="h-11 w-32 rounded-lg border border-[#E2E8F0] bg-slate-100 animate-pulse" />
+        showAuthSkeleton ? (
+          <div className="h-11 w-32 rounded-lg border border-[#E2E8F0] bg-slate-100 animate-pulse" />
+        ) : null
       ) : authenticated ? (
-        <Link href="/dashboard">
+        <Link
+          href="/dashboard"
+          onMouseEnter={() => prefetchDashboardProjects()}
+          onFocus={() => prefetchDashboardProjects()}
+        >
           <Button variant="outline" size="lg">
             Open Dashboard
           </Button>

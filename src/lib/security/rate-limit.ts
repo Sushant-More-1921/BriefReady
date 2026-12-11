@@ -44,7 +44,3 @@ export function getClientIdentifier(headers: Headers): string {
   }
   return headers.get("x-real-ip") || "local";
 }
-
-export function resetRateLimitsForTest(): void {
-  buckets.clear();
-}

@@ -1,14 +1,21 @@
-import { isSupabaseAuthConfigured } from "@/lib/auth/supabase";
+import {
+  getSupabaseConfig,
+  isSupabaseAuthConfigured,
+} from "@/lib/auth/supabase";
 import { apiSuccess } from "@/lib/security/api-response";
 import { getSessionFromRequest } from "@/lib/security/session";
 
 export async function GET(req: Request) {
+  const configured = isSupabaseAuthConfigured();
+  const publicConfig = configured ? getSupabaseConfig() : null;
   const existing = getSessionFromRequest(req);
+
   if (existing && existing.authMode === "authenticated" && existing.userId) {
     return apiSuccess({
       authenticated: true,
       authMode: "authenticated",
-      supabaseConfigured: isSupabaseAuthConfigured(),
+      supabaseConfigured: configured,
+      supabasePublicConfig: publicConfig,
       user: {
         id: existing.userId,
         email: existing.email,
@@ -21,7 +28,8 @@ export async function GET(req: Request) {
   return apiSuccess({
     authenticated: false,
     authMode: "guest",
-    supabaseConfigured: isSupabaseAuthConfigured(),
+    supabaseConfigured: configured,
+    supabasePublicConfig: publicConfig,
     user: null,
   });
 }

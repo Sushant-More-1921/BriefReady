@@ -3,6 +3,7 @@ import {
   getDb,
   ProjectForbiddenError,
   ProjectNotFoundError,
+  withDbRetry,
 } from "@/lib/db";
 import type { VerifiedFinding } from "@/types/analysis";
 import type {
@@ -237,40 +238,46 @@ function buildSummaryDTO(params: {
 
 export async function getIntelligenceSummaryForOwner(
   params: { projectId: string; userId: string; analysisId?: string },
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<IntelligenceSummaryDTO> {
-  const [project, targetAnalysis] = await Promise.all([
-    db.project.findUnique({
-      where: { id: params.projectId },
-      select: { id: true, userId: true, name: true, originalRequest: true },
-    }),
-    params.analysisId
-      ? db.analysis.findFirst({
-          where: { id: params.analysisId, projectId: params.projectId },
-          include: {
-            languageAnalyses: { take: 1 },
-            requirementConflicts: { orderBy: { createdAt: "asc" } },
-            projectRisks: { orderBy: { createdAt: "asc" } },
-            definitionsOfDone: {
-              take: 1,
-              include: { items: { orderBy: { sortOrder: "asc" } } },
+  const runRead = async () => {
+    const client = db ?? getDb();
+    return Promise.all([
+      client.project.findUnique({
+        where: { id: params.projectId },
+        select: { id: true, userId: true, name: true, originalRequest: true },
+      }),
+      params.analysisId
+        ? client.analysis.findFirst({
+            where: { id: params.analysisId, projectId: params.projectId },
+            include: {
+              languageAnalyses: { take: 1 },
+              requirementConflicts: { orderBy: { createdAt: "asc" } },
+              projectRisks: { orderBy: { createdAt: "asc" } },
+              definitionsOfDone: {
+                take: 1,
+                include: { items: { orderBy: { sortOrder: "asc" } } },
+              },
             },
-          },
-        })
-      : db.analysis.findFirst({
-          where: { projectId: params.projectId },
-          orderBy: { version: "desc" },
-          include: {
-            languageAnalyses: { take: 1 },
-            requirementConflicts: { orderBy: { createdAt: "asc" } },
-            projectRisks: { orderBy: { createdAt: "asc" } },
-            definitionsOfDone: {
-              take: 1,
-              include: { items: { orderBy: { sortOrder: "asc" } } },
+          })
+        : client.analysis.findFirst({
+            where: { projectId: params.projectId },
+            orderBy: { version: "desc" },
+            include: {
+              languageAnalyses: { take: 1 },
+              requirementConflicts: { orderBy: { createdAt: "asc" } },
+              projectRisks: { orderBy: { createdAt: "asc" } },
+              definitionsOfDone: {
+                take: 1,
+                include: { items: { orderBy: { sortOrder: "asc" } } },
+              },
             },
-          },
-        }),
-  ]);
+          }),
+    ]);
+  };
+  const [project, targetAnalysis] = db
+    ? await runRead()
+    : await withDbRetry(runRead);
 
   if (!project) throw new ProjectNotFoundError();
   if (project.userId !== params.userId) throw new ProjectForbiddenError();
@@ -291,31 +298,35 @@ export async function getIntelligenceSummaryForOwner(
   let languageRow = targetAnalysis.languageAnalyses[0] ?? null;
   if (!languageRow) {
     const detected = detectClientRequestLanguage(project.originalRequest);
-    languageRow = await db.languageAnalysis.upsert({
-      where: { analysisId: targetAnalysis.id },
-      update: {
-        detectedLanguage: detected.detectedLanguage,
-        primaryLanguage: detected.primaryLanguage,
-        secondaryLanguage: detected.secondaryLanguage,
-        isMixedLanguage: detected.isMixedLanguage,
-        supported: detected.supported,
-        confidence: detected.confidence,
-        analysisStatus: detected.analysisStatus,
-        warningMessage: detected.warningMessage,
-      },
-      create: {
-        projectId: project.id,
-        analysisId: targetAnalysis.id,
-        detectedLanguage: detected.detectedLanguage,
-        primaryLanguage: detected.primaryLanguage,
-        secondaryLanguage: detected.secondaryLanguage,
-        isMixedLanguage: detected.isMixedLanguage,
-        supported: detected.supported,
-        confidence: detected.confidence,
-        analysisStatus: detected.analysisStatus,
-        warningMessage: detected.warningMessage,
-      },
-    });
+    const runUpsert = async () => {
+      const client = db ?? getDb();
+      return client.languageAnalysis.upsert({
+        where: { analysisId: targetAnalysis.id },
+        update: {
+          detectedLanguage: detected.detectedLanguage,
+          primaryLanguage: detected.primaryLanguage,
+          secondaryLanguage: detected.secondaryLanguage,
+          isMixedLanguage: detected.isMixedLanguage,
+          supported: detected.supported,
+          confidence: detected.confidence,
+          analysisStatus: detected.analysisStatus,
+          warningMessage: detected.warningMessage,
+        },
+        create: {
+          projectId: project.id,
+          analysisId: targetAnalysis.id,
+          detectedLanguage: detected.detectedLanguage,
+          primaryLanguage: detected.primaryLanguage,
+          secondaryLanguage: detected.secondaryLanguage,
+          isMixedLanguage: detected.isMixedLanguage,
+          supported: detected.supported,
+          confidence: detected.confidence,
+          analysisStatus: detected.analysisStatus,
+          warningMessage: detected.warningMessage,
+        },
+      });
+    };
+    languageRow = db ? await runUpsert() : await withDbRetry(runUpsert);
   }
 
   return buildSummaryDTO({
@@ -345,44 +356,50 @@ export async function runAndSaveProjectIntelligence(
       approvedRequirementIds?: string[];
     }) => Promise<GeneratedIntelligenceResult>;
   },
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<IntelligenceSummaryDTO> {
-  const [project, targetAnalysis] = await Promise.all([
-    db.project.findUnique({
-      where: { id: params.projectId },
-      select: { id: true, userId: true, name: true, originalRequest: true },
-    }),
-    params.analysisId
-      ? db.analysis.findFirst({
-          where: { id: params.analysisId, projectId: params.projectId },
-          include: {
-            requirementApprovals: {
-              where: { status: "Approved" },
-              select: { requirementId: true },
+  const loadTarget = async () => {
+    const client = db ?? getDb();
+    return Promise.all([
+      client.project.findUnique({
+        where: { id: params.projectId },
+        select: { id: true, userId: true, name: true, originalRequest: true },
+      }),
+      params.analysisId
+        ? client.analysis.findFirst({
+            where: { id: params.analysisId, projectId: params.projectId },
+            include: {
+              requirementApprovals: {
+                where: { status: "Approved" },
+                select: { requirementId: true },
+              },
+              definitionsOfDone: { select: { id: true } },
+              requestVersions: {
+                take: 1,
+                select: { requestText: true },
+              },
             },
-            definitionsOfDone: { select: { id: true } },
-            requestVersions: {
-              take: 1,
-              select: { requestText: true },
+          })
+        : client.analysis.findFirst({
+            where: { projectId: params.projectId },
+            orderBy: { version: "desc" },
+            include: {
+              requirementApprovals: {
+                where: { status: "Approved" },
+                select: { requirementId: true },
+              },
+              definitionsOfDone: { select: { id: true } },
+              requestVersions: {
+                take: 1,
+                select: { requestText: true },
+              },
             },
-          },
-        })
-      : db.analysis.findFirst({
-          where: { projectId: params.projectId },
-          orderBy: { version: "desc" },
-          include: {
-            requirementApprovals: {
-              where: { status: "Approved" },
-              select: { requirementId: true },
-            },
-            definitionsOfDone: { select: { id: true } },
-            requestVersions: {
-              take: 1,
-              select: { requestText: true },
-            },
-          },
-        }),
-  ]);
+          }),
+    ]);
+  };
+  const [project, targetAnalysis] = db
+    ? await loadTarget()
+    : await withDbRetry(loadTarget);
 
   if (!project) throw new ProjectNotFoundError();
   if (project.userId !== params.userId) throw new ProjectForbiddenError();
@@ -424,7 +441,9 @@ export async function runAndSaveProjectIntelligence(
     approvedRequirementIds: approvedIds,
   });
 
-  await db.$transaction(async (tx) => {
+  const saveResults = async () => {
+    const client = db ?? getDb();
+    await client.$transaction(async (tx) => {
     await tx.languageAnalysis.upsert({
       where: { analysisId: targetAnalysis.id },
       update: {
@@ -505,21 +524,27 @@ export async function runAndSaveProjectIntelligence(
       },
     });
 
-    if (generated.definitionOfDoneItems.length > 0) {
-      await tx.doDItem.createMany({
-        data: generated.definitionOfDoneItems.map((item) => ({
-          definitionOfDoneId: dod.id,
-          projectId: project.id,
-          sourceFindingId: item.sourceFindingId,
-          relatedRequirement: item.relatedRequirement,
-          criterion: item.criterion,
-          needsClarification: item.needsClarification,
-          status: item.status,
-          sortOrder: item.sortOrder,
-        })),
-      });
-    }
-  });
+      if (generated.definitionOfDoneItems.length > 0) {
+        await tx.doDItem.createMany({
+          data: generated.definitionOfDoneItems.map((item) => ({
+            definitionOfDoneId: dod.id,
+            projectId: project.id,
+            sourceFindingId: item.sourceFindingId,
+            relatedRequirement: item.relatedRequirement,
+            criterion: item.criterion,
+            needsClarification: item.needsClarification,
+            status: item.status,
+            sortOrder: item.sortOrder,
+          })),
+        });
+      }
+    });
+  };
+  if (db) {
+    await saveResults();
+  } else {
+    await withDbRetry(saveResults);
+  }
 
   return getIntelligenceSummaryForOwner(
     {

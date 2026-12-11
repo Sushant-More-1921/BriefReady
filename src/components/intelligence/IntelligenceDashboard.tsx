@@ -22,6 +22,7 @@ import {
   getWorkspaceCache,
   setWorkspaceCache,
 } from "@/lib/cache/workspace-cache";
+import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 import type {
   ConflictStatus,
   DefinitionOfDoneDTO,
@@ -66,6 +67,7 @@ export function IntelligenceDashboard({
     cached
   );
   const [loading, setLoading] = React.useState(!cached);
+  const showSkeleton = useDelayedSkeleton(loading, 150);
   const [generating, setGenerating] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<{
@@ -373,6 +375,9 @@ export function IntelligenceDashboard({
   };
 
   if (loading) {
+    if (!showSkeleton) {
+      return null;
+    }
     return (
       <div className="space-y-4">
         <div className="h-28 rounded-xl border border-[#E2E8F0] bg-white animate-pulse" />

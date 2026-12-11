@@ -1,10 +1,9 @@
-import { hashPassword } from "@/lib/auth/password";
+import { classifySupabaseAuthError } from "@/lib/auth/errors";
 import {
   createSupabaseServerAuthClient,
   isSupabaseAuthConfigured,
 } from "@/lib/auth/supabase";
 import { syncAuthenticatedUser } from "@/lib/auth/user-sync";
-import { getDb } from "@/lib/db";
 import {
   apiError,
   apiSuccess,
@@ -28,115 +27,87 @@ export async function POST(req: Request) {
     const parsed = await readValidatedJson(req, SignUpInputSchema);
     if ("errorResponse" in parsed) return parsed.errorResponse;
 
-    const normalizedEmail = parsed.data.email.toLowerCase();
+    if (!isSupabaseAuthConfigured()) {
+      return apiError(
+        "AUTH_AND_EMAIL_UNAVAILABLE",
+        "We're currently unable to authenticate your account or send verification emails. Please try again later or continue using Try BriefReady.",
+        503
+      );
+    }
 
-    if (isSupabaseAuthConfigured()) {
-      const origin = new URL(req.url).origin;
-      const supabase = createSupabaseServerAuthClient();
-      const { data, error } = await supabase.auth.signUp({
+    const normalizedEmail = parsed.data.email.toLowerCase();
+    const origin = new URL(req.url).origin;
+    const supabase = createSupabaseServerAuthClient();
+
+    let signUpResult: Awaited<ReturnType<typeof supabase.auth.signUp>>;
+    try {
+      signUpResult = await supabase.auth.signUp({
         email: normalizedEmail,
         password: parsed.data.password,
         options: {
-          emailRedirectTo: `${origin}/auth`,
+          emailRedirectTo: `${origin}/auth/callback?next=/dashboard`,
           data: {
             full_name: parsed.data.fullName,
           },
         },
       });
-
-      if (error) {
-        const lower = error.message.toLowerCase();
-        const status =
-          lower.includes("already") || lower.includes("registered") ? 409 : 400;
-        return apiError("SIGNUP_FAILED", error.message, status);
-      }
-
-      if (!data.user || !data.user.email) {
-        return apiError(
-          "SIGNUP_FAILED",
-          "Account could not be created. Please try again.",
-          400
-        );
-      }
-
-      if (!data.session) {
-        return apiSuccess(
-          {
-            authenticated: false,
-            needsEmailVerification: true,
-            message:
-              "Account created! Please verify your email address before signing in.",
-          },
-          201
-        );
-      }
-
-      const dbUser = await syncAuthenticatedUser({
-        supabaseUserId: data.user.id,
-        email: data.user.email,
-        fullName: parsed.data.fullName,
+    } catch (networkErr) {
+      const classified = classifySupabaseAuthError(networkErr, "signup");
+      return apiError(classified.code, classified.message, classified.status, {
+        retryable: classified.retryable,
       });
-
-      const res = apiSuccess(
-        {
-          authenticated: true,
-          needsEmailVerification: false,
-          user: {
-            id: dbUser.id,
-            email: dbUser.email,
-            fullName: dbUser.name,
-            supabaseUserId: dbUser.supabaseUserId,
-            createdAt: dbUser.createdAt.toISOString(),
-          },
-        },
-        201
-      );
-
-      attachSessionCookie(res, {
-        userId: dbUser.id,
-        email: dbUser.email,
-        fullName: dbUser.name,
-        supabaseUserId: dbUser.supabaseUserId,
-        authMode: "authenticated",
-        issuedAt: Date.now(),
-      });
-      attachSupabaseAccessCookie(res, data.session.access_token);
-      return res;
     }
 
-    // Prisma PostgreSQL authentication fallback when Supabase Anon Key is not configured
-    const db = getDb();
-    const existing = await db.user.findUnique({
-      where: { email: normalizedEmail },
-      select: { id: true, passwordHash: true },
-    });
+    const { data, error } = signUpResult;
+    if (error) {
+      const classified = classifySupabaseAuthError(error, "signup");
+      return apiError(classified.code, classified.message, classified.status, {
+        retryable: classified.retryable,
+      });
+    }
 
-    if (existing && existing.passwordHash) {
+    if (!data.user || !data.user.email) {
       return apiError(
         "SIGNUP_FAILED",
+        "Account could not be created. Please try again.",
+        400,
+        { retryable: true }
+      );
+    }
+
+    // Supabase returns an obfuscated user with empty identities array when email already exists
+    if (
+      Array.isArray(data.user.identities) &&
+      data.user.identities.length === 0
+    ) {
+      return apiError(
+        "ACCOUNT_EXISTS",
         "An account with this email already exists. Please sign in.",
         409
       );
     }
 
-    const passwordHash = hashPassword(parsed.data.password);
-    const dbUser = existing
-      ? await db.user.update({
-          where: { id: existing.id },
-          data: {
-            name: parsed.data.fullName,
-            passwordHash,
-          },
-          select: { id: true, email: true, name: true, createdAt: true },
-        })
-      : await db.user.create({
-          data: {
-            email: normalizedEmail,
-            name: parsed.data.fullName,
-            passwordHash,
-          },
-          select: { id: true, email: true, name: true, createdAt: true },
-        });
+    if (!data.session) {
+      return apiSuccess(
+        {
+          authenticated: false,
+          needsEmailVerification: true,
+          message:
+            "Account created! Check your inbox for the verification email before signing in.",
+        },
+        201
+      );
+    }
+
+    const dbUser = await syncAuthenticatedUser({
+      supabaseUserId: data.user.id,
+      email: data.user.email,
+      fullName: parsed.data.fullName,
+      emailVerified: Boolean(
+        data.user.email_confirmed_at ||
+          (data.user as { confirmed_at?: string | null }).confirmed_at
+      ),
+    });
 
     const res = apiSuccess(
       {
@@ -146,7 +117,7 @@ export async function POST(req: Request) {
           id: dbUser.id,
           email: dbUser.email,
           fullName: dbUser.name,
-          supabaseUserId: null,
+          supabaseUserId: dbUser.supabaseUserId,
           createdAt: dbUser.createdAt.toISOString(),
         },
       },
@@ -157,9 +128,11 @@ export async function POST(req: Request) {
       userId: dbUser.id,
       email: dbUser.email,
       fullName: dbUser.name,
+      supabaseUserId: dbUser.supabaseUserId,
       authMode: "authenticated",
       issuedAt: Date.now(),
     });
+    attachSupabaseAccessCookie(res, data.session.access_token);
     return res;
   } catch (error) {
     return handleRouteError(error);

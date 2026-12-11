@@ -1,8 +1,8 @@
+import { classifySupabaseAuthError } from "@/lib/auth/errors";
 import {
   createSupabaseServerAuthClient,
   isSupabaseAuthConfigured,
 } from "@/lib/auth/supabase";
-import { getDb } from "@/lib/db";
 import {
   apiError,
   apiSuccess,
@@ -24,40 +24,36 @@ export async function POST(req: Request) {
 
     if (!isSupabaseAuthConfigured()) {
       return apiError(
-        "EMAIL_RESET_UNAVAILABLE",
-        "Email password reset requires your Supabase Publishable or Anon API key (NEXT_PUBLIC_SUPABASE_ANON_KEY, not the Legacy JWT secret) in .env. Signed-in users can update their password directly in Account Profile.",
-        503
+        "AUTH_AND_EMAIL_UNAVAILABLE",
+        "We're currently unable to authenticate your account or send verification emails. Please try again later or continue using Try BriefReady.",
+        503,
+        { retryable: true }
       );
     }
 
     const normalizedEmail = parsed.data.email.toLowerCase();
-    const db = getDb();
-    const localAccount = await db.user.findUnique({
-      where: { email: normalizedEmail },
-      select: { id: true, passwordHash: true, supabaseUserId: true },
-    });
-
-    if (
-      localAccount &&
-      localAccount.passwordHash &&
-      !localAccount.supabaseUserId
-    ) {
-      return apiError(
-        "ACCOUNT_POSTGRES_ONLY",
-        "This account was created in local PostgreSQL Auth before Supabase Auth was enabled, so it is not registered in Supabase Auth yet. Sign in with your current password (you can change it in Account Profile), or Sign Up with this email to link it with Supabase Auth.",
-        400
-      );
-    }
-
     const origin = new URL(req.url).origin;
     const supabase = createSupabaseServerAuthClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      normalizedEmail,
-      { redirectTo: `${origin}/auth` }
-    );
 
-    if (error) {
-      return apiError("RESET_FAILED", error.message, 400);
+    let resetResult: Awaited<
+      ReturnType<typeof supabase.auth.resetPasswordForEmail>
+    >;
+    try {
+      resetResult = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+        redirectTo: `${origin}/auth/callback?type=recovery&next=/auth`,
+      });
+    } catch (networkErr) {
+      const classified = classifySupabaseAuthError(networkErr, "forgot");
+      return apiError(classified.code, classified.message, classified.status, {
+        retryable: classified.retryable,
+      });
+    }
+
+    if (resetResult.error) {
+      const classified = classifySupabaseAuthError(resetResult.error, "forgot");
+      return apiError(classified.code, classified.message, classified.status, {
+        retryable: classified.retryable,
+      });
     }
 
     return apiSuccess({

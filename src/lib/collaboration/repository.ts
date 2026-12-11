@@ -3,6 +3,7 @@ import {
   getDb,
   ProjectForbiddenError,
   ProjectNotFoundError,
+  withDbRetry,
 } from "@/lib/db";
 import type {
   ClarificationQuestion,
@@ -401,39 +402,45 @@ export async function getCollaborationSummaryForOwner(
     userId: string;
     analysisId?: string;
   },
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<CollaborationSummaryDTO> {
-  const [project, targetAnalysis, shareRows, decisionRows] = await Promise.all([
-    db.project.findUnique({
-      where: { id: params.projectId },
-      select: { id: true, userId: true, name: true },
-    }),
-    params.analysisId
-      ? db.analysis.findFirst({
-          where: { id: params.analysisId, projectId: params.projectId },
-          include: {
-            clientResponses: { orderBy: { updatedAt: "desc" } },
-            requirementApprovals: { orderBy: { updatedAt: "desc" } },
-          },
-        })
-      : db.analysis.findFirst({
-          where: { projectId: params.projectId },
-          orderBy: { version: "desc" },
-          include: {
-            clientResponses: { orderBy: { updatedAt: "desc" } },
-            requirementApprovals: { orderBy: { updatedAt: "desc" } },
-          },
-        }),
-    db.sharedBrief.findMany({
-      where: { projectId: params.projectId },
-      orderBy: { createdAt: "desc" },
-      include: { analysis: { select: { version: true } } },
-    }),
-    db.decisionRecord.findMany({
-      where: { projectId: params.projectId },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  const runRead = async () => {
+    const client = db ?? getDb();
+    return Promise.all([
+      client.project.findUnique({
+        where: { id: params.projectId },
+        select: { id: true, userId: true, name: true },
+      }),
+      params.analysisId
+        ? client.analysis.findFirst({
+            where: { id: params.analysisId, projectId: params.projectId },
+            include: {
+              clientResponses: { orderBy: { updatedAt: "desc" } },
+              requirementApprovals: { orderBy: { updatedAt: "desc" } },
+            },
+          })
+        : client.analysis.findFirst({
+            where: { projectId: params.projectId },
+            orderBy: { version: "desc" },
+            include: {
+              clientResponses: { orderBy: { updatedAt: "desc" } },
+              requirementApprovals: { orderBy: { updatedAt: "desc" } },
+            },
+          }),
+      client.sharedBrief.findMany({
+        where: { projectId: params.projectId },
+        orderBy: { createdAt: "desc" },
+        include: { analysis: { select: { version: true } } },
+      }),
+      client.decisionRecord.findMany({
+        where: { projectId: params.projectId },
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
+  };
+  const [project, targetAnalysis, shareRows, decisionRows] = db
+    ? await runRead()
+    : await withDbRetry(runRead);
 
   if (!project) throw new ProjectNotFoundError();
   if (project.userId !== params.userId) throw new ProjectForbiddenError();

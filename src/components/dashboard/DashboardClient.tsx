@@ -19,7 +19,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   getWorkspaceCache,
   invalidateWorkspaceCache,
+  prefetchProjectDetail,
+  readPersistedPageCache,
   setWorkspaceCache,
+  writePersistedPageCache,
 } from "@/lib/cache/workspace-cache";
 import {
   deleteGuestProject,
@@ -28,6 +31,7 @@ import {
   markGuestProjectsAsMigrated,
   setAppUsageMode,
 } from "@/lib/guest/storage";
+import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 import type { ProjectDetailDTO, ProjectSummaryDTO } from "@/types/project";
 
 interface CachedDashboardState {
@@ -50,6 +54,7 @@ export function DashboardClient() {
   >([]);
   const [migrationDialogOpen, setMigrationDialogOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(!cachedDashboard);
+  const showSkeleton = useDelayedSkeleton(loading, 150);
   const [error, setError] = React.useState<{
     code?: string;
     message: string;
@@ -58,15 +63,22 @@ export function DashboardClient() {
 
   const fetchProjectsData = React.useCallback(async () => {
     const localGuests = getGuestProjects();
-    const res = await fetch("/api/projects");
+    const [res, migRes] = await Promise.all([
+      fetch("/api/projects"),
+      localGuests.length > 0
+        ? fetch("/api/projects/migration-status").catch(() => null)
+        : Promise.resolve(null),
+    ]);
 
     if (res.status === 401) {
       setAppUsageMode("guest");
       const guestSummaries = getGuestProjectSummaries();
-      setWorkspaceCache<CachedDashboardState>("dashboard:projects", {
+      const guestState: CachedDashboardState = {
         isGuest: true,
         projects: guestSummaries,
-      });
+      };
+      setWorkspaceCache<CachedDashboardState>("dashboard:projects", guestState);
+      writePersistedPageCache("dashboard:projects", guestState);
       return {
         error: null,
         isGuest: true,
@@ -91,15 +103,17 @@ export function DashboardClient() {
 
     setAppUsageMode("authenticated");
     const loadedProjects = json.data.projects as ProjectSummaryDTO[];
-    setWorkspaceCache<CachedDashboardState>("dashboard:projects", {
+    const authState: CachedDashboardState = {
       isGuest: false,
       projects: loadedProjects,
-    });
+    };
+    setWorkspaceCache<CachedDashboardState>("dashboard:projects", authState);
+    setWorkspaceCache("dashboard:fetchedAt", Date.now());
+    writePersistedPageCache("dashboard:projects", authState);
 
     let unmigrated: ProjectDetailDTO[] = [];
-    if (localGuests.length > 0) {
+    if (migRes) {
       try {
-        const migRes = await fetch("/api/projects/migration-status");
         const migJson = await migRes.json();
         if (migRes.ok && migJson.success) {
           const migratedIds: string[] = migJson.data.migratedSourceIds ?? [];
@@ -144,19 +158,47 @@ export function DashboardClient() {
   }, [fetchProjectsData]);
 
   React.useEffect(() => {
+    const cachedAt = getWorkspaceCache<number>("dashboard:fetchedAt");
+    const localGuests = getGuestProjects();
+    if (
+      getWorkspaceCache<CachedDashboardState>("dashboard:projects") &&
+      cachedAt &&
+      Date.now() - cachedAt < 15_000 &&
+      localGuests.length === 0
+    ) {
+      return;
+    }
+
     let active = true;
+    const persisted = readPersistedPageCache<CachedDashboardState>(
+      "dashboard:projects"
+    );
+    if (persisted && !getWorkspaceCache("dashboard:projects")) {
+      setWorkspaceCache("dashboard:projects", persisted.value);
+      setWorkspaceCache("dashboard:fetchedAt", persisted.cachedAt);
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setIsGuestMode(persisted.value.isGuest);
+        setProjects(persisted.value.projects);
+        setLoading(false);
+      });
+    }
+
     fetchProjectsData()
       .then((result) => {
         if (!active) return;
-        if (result.error) setError(result.error);
-        else if (result.projects) {
+        if (result.error) {
+          if (!persisted && !getWorkspaceCache("dashboard:projects")) {
+            setError(result.error);
+          }
+        } else if (result.projects) {
           setIsGuestMode(result.isGuest);
           setProjects(result.projects);
           setUnmigratedGuestProjects(result.unmigrated);
         }
       })
       .catch(() => {
-        if (active) {
+        if (active && !persisted && !getWorkspaceCache("dashboard:projects")) {
           setError({
             message: "Network error while loading projects. Please retry.",
           });
@@ -403,17 +445,19 @@ export function DashboardClient() {
       )}
 
       {loading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="h-24 rounded-xl border border-[#E2E8F0] bg-white p-5 animate-pulse"
-            >
-              <div className="h-4 w-1/3 rounded bg-slate-200" />
-              <div className="mt-3 h-3 w-2/3 rounded bg-slate-100" />
-            </div>
-          ))}
-        </div>
+        showSkeleton ? (
+          <div className="space-y-3">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-24 rounded-xl border border-[#E2E8F0] bg-white p-5 animate-pulse"
+              >
+                <div className="h-4 w-1/3 rounded bg-slate-200" />
+                <div className="mt-3 h-3 w-2/3 rounded bg-slate-100" />
+              </div>
+            ))}
+          </div>
+        ) : null
       ) : !error && projects.length === 0 ? (
         <Card>
           <CardContent className="py-14 text-center space-y-4">
@@ -460,6 +504,12 @@ export function DashboardClient() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/dashboard/projects/${project.id}`}
+                        onMouseEnter={() => {
+                          if (!isGuestMode) prefetchProjectDetail(project.id);
+                        }}
+                        onFocus={() => {
+                          if (!isGuestMode) prefetchProjectDetail(project.id);
+                        }}
                         className="text-base font-semibold text-[#1E293B] hover:text-[#2563EB] truncate"
                       >
                         {project.name}
@@ -507,7 +557,15 @@ export function DashboardClient() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <Link href={`/dashboard/projects/${project.id}`}>
+                    <Link
+                      href={`/dashboard/projects/${project.id}`}
+                      onMouseEnter={() => {
+                        if (!isGuestMode) prefetchProjectDetail(project.id);
+                      }}
+                      onFocus={() => {
+                        if (!isGuestMode) prefetchProjectDetail(project.id);
+                      }}
+                    >
                       <Button variant="outline" size="sm">
                         Open
                         <ArrowRight className="h-3.5 w-3.5" />

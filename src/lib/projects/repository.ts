@@ -4,6 +4,7 @@ import {
   getDb,
   ProjectForbiddenError,
   ProjectNotFoundError,
+  withDbRetry,
 } from "@/lib/db";
 import type {
   ClarificationQuestion,
@@ -100,26 +101,30 @@ export async function findOrCreateWorkspaceUser(
 
 export async function listProjectsForUser(
   userId: string,
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<ProjectSummaryDTO[]> {
-  const projects = await db.project.findMany({
-    where: { userId },
-    orderBy: { updatedAt: "desc" },
-    include: {
-      analyses: {
-        orderBy: { version: "desc" },
-        take: 1,
-        select: {
-          version: true,
-          findings: true,
-          questions: true,
+  const run = async () => {
+    const client = db ?? getDb();
+    return client.project.findMany({
+      where: { userId },
+      orderBy: { updatedAt: "desc" },
+      include: {
+        analyses: {
+          orderBy: { version: "desc" },
+          take: 1,
+          select: {
+            version: true,
+            findings: true,
+            questions: true,
+          },
+        },
+        checklistItems: {
+          select: { completed: true },
         },
       },
-      checklistItems: {
-        select: { completed: true },
-      },
-    },
-  });
+    });
+  };
+  const projects = db ? await run() : await withDbRetry(run);
 
   return projects.map((project) => {
     const latest = project.analyses[0];
@@ -240,15 +245,19 @@ export async function createProjectWithAnalysis(
 export async function getAuthorizedProject(
   projectId: string,
   userId: string,
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<ProjectDetailDTO> {
-  const project = await db.project.findUnique({
-    where: { id: projectId },
-    include: {
-      analyses: { orderBy: { version: "desc" } },
-      checklistItems: { orderBy: { createdAt: "asc" } },
-    },
-  });
+  const run = async () => {
+    const client = db ?? getDb();
+    return client.project.findUnique({
+      where: { id: projectId },
+      include: {
+        analyses: { orderBy: { version: "desc" } },
+        checklistItems: { orderBy: { createdAt: "asc" } },
+      },
+    });
+  };
+  const project = db ? await run() : await withDbRetry(run);
 
   if (!project) {
     throw new ProjectNotFoundError();

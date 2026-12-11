@@ -28,7 +28,7 @@ const PLACEHOLDER_DB_URLS = [
   "postgresql://postgres:[YOUR-PASSWORD]@db.[YOUR-PROJECT-REF].supabase.co:5432/postgres",
 ];
 
-export function isDatabaseConfigured(): boolean {
+function isDatabaseConfigured(): boolean {
   const url = process.env.DATABASE_URL?.trim();
   if (!url) return false;
   return !PLACEHOLDER_DB_URLS.some((placeholder) =>
@@ -36,13 +36,61 @@ export function isDatabaseConfigured(): boolean {
   );
 }
 
-const PRISMA_SCHEMA_VERSION = 5;
+const PRISMA_SCHEMA_VERSION = 7;
 
 const globalForPrisma = globalThis as unknown as {
   __briefreadyPrisma?: PrismaClient;
   __briefreadyPrismaVersion?: number;
   __briefreadyPool?: Pool;
 };
+
+/**
+ * Detaches the current pool/client so subsequent calls create a fresh pool
+ * without forcefully terminating in-flight queries on concurrent requests.
+ */
+export function resetDbPool(): void {
+  const oldPool = globalForPrisma.__briefreadyPool;
+  globalForPrisma.__briefreadyPool = undefined;
+  globalForPrisma.__briefreadyPrisma = undefined;
+  globalForPrisma.__briefreadyPrismaVersion = undefined;
+  if (oldPool && oldPool.waitingCount === 0 && oldPool.totalCount === oldPool.idleCount) {
+    void oldPool.end().catch(() => {});
+  }
+}
+
+export function isTransientConnectionError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const code = (err as { code?: unknown }).code;
+  if (code === "P1001" || code === "P1017" || code === "P2024") {
+    return true;
+  }
+  const message =
+    err instanceof Error ? err.message : String((err as { message?: unknown }).message ?? "");
+  const msg = message.toLowerCase();
+  return (
+    msg.includes("timeout") ||
+    msg.includes("econnreset") ||
+    msg.includes("econnrefused") ||
+    msg.includes("etimedout") ||
+    msg.includes("connection terminated") ||
+    msg.includes("connection ended") ||
+    msg.includes("closed the connection") ||
+    msg.includes("socket") ||
+    msg.includes("broken pipe")
+  );
+}
+
+export async function withDbRetry<T>(operation: () => Promise<T>): Promise<T> {
+  try {
+    return await operation();
+  } catch (err) {
+    if (!isTransientConnectionError(err)) {
+      throw err;
+    }
+    resetDbPool();
+    return await operation();
+  }
+}
 
 export function getDb(): PrismaClient {
   if (typeof window !== "undefined") {
@@ -73,14 +121,20 @@ export function getDb(): PrismaClient {
       connectionString.includes("supabase.com") ||
       connectionString.includes("supabase.co") ||
       connectionString.includes("sslmode=require");
-    globalForPrisma.__briefreadyPool = new Pool({
+    const pool = new Pool({
       connectionString,
       max: 5,
-      connectionTimeoutMillis: 10000,
+      connectionTimeoutMillis: 12000,
       idleTimeoutMillis: 30000,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10000,
       allowExitOnIdle: true,
       ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
+    pool.on("error", () => {
+      resetDbPool();
+    });
+    globalForPrisma.__briefreadyPool = pool;
   }
   const adapter = new PrismaPg(globalForPrisma.__briefreadyPool);
   const client = new PrismaClient({ adapter });

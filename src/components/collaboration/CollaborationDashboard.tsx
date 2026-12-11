@@ -19,6 +19,7 @@ import {
   getWorkspaceCache,
   setWorkspaceCache,
 } from "@/lib/cache/workspace-cache";
+import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 import type {
   ApprovalStatus,
   CollaborationSummaryDTO,
@@ -48,6 +49,7 @@ export function CollaborationDashboard({
     cachedSummary
   );
   const [loading, setLoading] = React.useState(!cachedSummary);
+  const showSkeleton = useDelayedSkeleton(loading, 150);
   const [refreshing, setRefreshing] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -110,6 +112,9 @@ export function CollaborationDashboard({
   }, [fetchSummaryData]);
 
   if (loading) {
+    if (!showSkeleton) {
+      return null;
+    }
     return (
       <div className="space-y-4">
         <div className="h-32 rounded-xl border border-[#E2E8F0] bg-white animate-pulse" />

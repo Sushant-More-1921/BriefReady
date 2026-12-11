@@ -28,9 +28,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
 import { VersionComparisonWorkspace } from "@/components/versions/VersionComparisonWorkspace";
 import {
+  fetchProjectDetailOnce,
   getWorkspaceCache,
   invalidateWorkspaceCache,
+  readPersistedPageCache,
   setWorkspaceCache,
+  writePersistedPageCache,
 } from "@/lib/cache/workspace-cache";
 import {
   addGuestAnalysisVersion,
@@ -40,6 +43,7 @@ import {
   updateGuestProject,
 } from "@/lib/guest/storage";
 import { buildMarkdownExport, buildTextExport } from "@/lib/projects/export";
+import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 import type { ValidatedAnalysisResult } from "@/types/analysis";
 import type { AnalysisDTO, ProjectDetailDTO } from "@/types/project";
 
@@ -79,6 +83,8 @@ export function ProjectWorkspaceClient({
     cachedMemory?.latestAnalysis?.version ?? null
   );
   const [loading, setLoading] = React.useState(!cachedMemory);
+  const showWorkspaceSkeleton = useDelayedSkeleton(loading, 150);
+  const showTabAuthSkeleton = useDelayedSkeleton(!authResolved, 150);
   const [error, setError] = React.useState<string | null>(null);
 
   const [editingName, setEditingName] = React.useState(false);
@@ -96,7 +102,47 @@ export function ProjectWorkspaceClient({
   const [copiedRequest, setCopiedRequest] = React.useState(false);
 
   React.useEffect(() => {
+    const cachedAt = getWorkspaceCache<number>(
+      `project-fetched-at:${projectId}`
+    );
+    if (
+      getWorkspaceCache<ProjectDetailDTO>(`project:${projectId}`) &&
+      cachedAt &&
+      Date.now() - cachedAt < 30_000
+    ) {
+      return;
+    }
+
     let active = true;
+    const persisted = readPersistedPageCache<ProjectDetailDTO>(
+      `project:${projectId}`
+    );
+    const persistedMode = readPersistedPageCache<{ isGuest: boolean }>(
+      `project-mode:${projectId}`
+    );
+    if (persisted && persistedMode && !getWorkspaceCache(`project:${projectId}`)) {
+      setWorkspaceCache(`project:${projectId}`, persisted.value);
+      setWorkspaceCache(`project-mode:${projectId}`, persistedMode.value);
+      setWorkspaceCache(`project-fetched-at:${projectId}`, persisted.cachedAt);
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setIsGuestMode(persistedMode.value.isGuest);
+        setAuthResolved(true);
+        setProject(persisted.value);
+        setNameDraft(persisted.value.name);
+        setReanalyzeRequest(persisted.value.originalRequest);
+        setSelectedVersion(
+          (curr) => curr ?? persisted.value.latestAnalysis?.version ?? null
+        );
+        setLoading(false);
+      });
+      if (Date.now() - persisted.cachedAt < 30_000) {
+        return () => {
+          active = false;
+        };
+      }
+    }
+
     (async () => {
       try {
         const localGuest = getGuestProjectById(projectId);
@@ -121,30 +167,25 @@ export function ProjectWorkspaceClient({
           return;
         }
 
-        // Try loading authenticated project directly (1 roundtrip, no extra session waterfall)
-        const res = await fetch(`/api/projects/${projectId}`);
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.success && json.data?.project) {
-            if (!active) return;
-            const loaded: ProjectDetailDTO = json.data.project;
-            setAppUsageMode("authenticated");
-            setIsGuestMode(false);
-            setAuthResolved(true);
-            setWorkspaceCache(`project:${projectId}`, loaded);
-            setWorkspaceCache(`project-mode:${projectId}`, { isGuest: false });
-            setProject(loaded);
-            setNameDraft(loaded.name);
-            setReanalyzeRequest(loaded.originalRequest);
-            setSelectedVersion(
-              (curr) => curr ?? loaded.latestAnalysis?.version ?? null
-            );
-            return;
-          }
+        // Try loading authenticated project via deduplicated fetcher (1 roundtrip across mounts)
+        const outcome = await fetchProjectDetailOnce(projectId);
+        if (outcome.project) {
+          if (!active) return;
+          const loaded = outcome.project;
+          setAppUsageMode("authenticated");
+          setIsGuestMode(false);
+          setAuthResolved(true);
+          setProject(loaded);
+          setNameDraft(loaded.name);
+          setReanalyzeRequest(loaded.originalRequest);
+          setSelectedVersion(
+            (curr) => curr ?? loaded.latestAnalysis?.version ?? null
+          );
+          return;
         }
 
         // If unauthorized (401), check guest storage fallback
-        if (res.status === 401) {
+        if (outcome.status === 401) {
           setAppUsageMode("guest");
           if (!localGuest) {
             throw new Error(
@@ -165,8 +206,7 @@ export function ProjectWorkspaceClient({
           return;
         }
 
-        const errJson = await res.json().catch(() => null);
-        if (localGuest && res.status === 404) {
+        if (localGuest && outcome.status === 404) {
           if (!active) return;
           setIsGuestMode(true);
           setAuthResolved(true);
@@ -180,7 +220,7 @@ export function ProjectWorkspaceClient({
           );
           return;
         }
-        throw new Error(errJson?.error?.message || "Failed to load project.");
+        throw new Error(outcome.errorMessage || "Failed to load project.");
       } catch (err) {
         if (active && !getWorkspaceCache(`project:${projectId}`)) {
           setError(
@@ -236,6 +276,8 @@ export function ProjectWorkspaceClient({
         throw new Error(json?.error?.message || "Failed to rename project.");
       }
       setWorkspaceCache(`project:${projectId}`, json.data.project);
+      setWorkspaceCache(`project-fetched-at:${projectId}`, Date.now());
+      writePersistedPageCache(`project:${projectId}`, json.data.project);
       invalidateWorkspaceCache("dashboard:");
       setProject(json.data.project);
       setEditingName(false);
@@ -318,6 +360,8 @@ export function ProjectWorkspaceClient({
       }
       const updated: ProjectDetailDTO = json.data.project;
       setWorkspaceCache(`project:${projectId}`, updated);
+      setWorkspaceCache(`project-fetched-at:${projectId}`, Date.now());
+      writePersistedPageCache(`project:${projectId}`, updated);
       invalidateWorkspaceCache("dashboard:");
       setProject(updated);
       setSelectedVersion(updated.latestAnalysis?.version ?? null);
@@ -407,6 +451,9 @@ export function ProjectWorkspaceClient({
   );
 
   if (loading) {
+    if (!showWorkspaceSkeleton) {
+      return null;
+    }
     return (
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-6 animate-pulse">
         {/* Top Bar Skeleton */}
@@ -862,10 +909,12 @@ export function ProjectWorkspaceClient({
 
       {activeTab === "collaboration" &&
         (!authResolved ? (
-          <div className="space-y-4 animate-pulse">
-            <div className="h-32 rounded-xl border border-[#E2E8F0] bg-white" />
-            <div className="h-48 rounded-xl border border-[#E2E8F0] bg-white" />
-          </div>
+          showTabAuthSkeleton ? (
+            <div className="space-y-4 animate-pulse">
+              <div className="h-32 rounded-xl border border-[#E2E8F0] bg-white" />
+              <div className="h-48 rounded-xl border border-[#E2E8F0] bg-white" />
+            </div>
+          ) : null
         ) : isGuestMode ? (
           <Card>
             <CardContent className="py-10 text-center space-y-3">
@@ -895,10 +944,12 @@ export function ProjectWorkspaceClient({
 
       {activeTab === "versions" &&
         (!authResolved ? (
-          <div className="space-y-4 animate-pulse">
-            <div className="h-40 rounded-xl border border-[#E2E8F0] bg-white" />
-            <div className="h-56 rounded-xl border border-[#E2E8F0] bg-white" />
-          </div>
+          showTabAuthSkeleton ? (
+            <div className="space-y-4 animate-pulse">
+              <div className="h-40 rounded-xl border border-[#E2E8F0] bg-white" />
+              <div className="h-56 rounded-xl border border-[#E2E8F0] bg-white" />
+            </div>
+          ) : null
         ) : isGuestMode ? (
           <Card>
             <CardContent className="py-10 text-center space-y-3">
@@ -937,10 +988,12 @@ export function ProjectWorkspaceClient({
 
       {activeTab === "intelligence" &&
         (!authResolved ? (
-          <div className="space-y-4 animate-pulse">
-            <div className="h-28 rounded-xl border border-[#E2E8F0] bg-white" />
-            <div className="h-56 rounded-xl border border-[#E2E8F0] bg-white" />
-          </div>
+          showTabAuthSkeleton ? (
+            <div className="space-y-4 animate-pulse">
+              <div className="h-28 rounded-xl border border-[#E2E8F0] bg-white" />
+              <div className="h-56 rounded-xl border border-[#E2E8F0] bg-white" />
+            </div>
+          ) : null
         ) : isGuestMode ? (
           <Card>
             <CardContent className="py-10 text-center space-y-3">

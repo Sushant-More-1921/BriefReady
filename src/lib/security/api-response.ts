@@ -7,6 +7,7 @@ import {
   GeminiRateLimitError,
   GeminiTimeoutError,
 } from "@/lib/ai/gemini";
+import { AccountConflictError } from "@/lib/auth/errors";
 import { SupabaseAuthConfigError } from "@/lib/auth/supabase";
 import {
   CollaborationTargetNotFoundError,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/collaboration/errors";
 import {
   DatabaseConfigError,
+  isTransientConnectionError,
   ProjectForbiddenError,
   ProjectNotFoundError,
 } from "@/lib/db";
@@ -82,6 +84,10 @@ export function handleRouteError(error: unknown): NextResponse {
     return apiError("NOT_FOUND", error.message, 404);
   }
 
+  if (error instanceof AccountConflictError) {
+    return apiError("ACCOUNT_CONFLICT", error.message, 409);
+  }
+
   if (error instanceof SupabaseAuthConfigError) {
     return apiError("SUPABASE_AUTH_NOT_CONFIGURED", error.message, 503);
   }
@@ -113,13 +119,13 @@ export function handleRouteError(error: unknown): NextResponse {
   const message = error instanceof Error ? error.message : String(error);
   const lower = message.toLowerCase();
   if (
-    lower.includes("connect econnrefused") ||
-    lower.includes("timeout") ||
+    isTransientConnectionError(error) ||
     lower.includes("prisma") ||
     lower.includes("database")
   ) {
     console.error("[BriefReady DB Error]", {
       name: error instanceof Error ? error.name : "DatabaseError",
+      message: message.replace(/postgres(?:ql)?:\/\/[^\s"']+/gi, "[redacted]"),
     });
     return apiError(
       "DATABASE_ERROR",
