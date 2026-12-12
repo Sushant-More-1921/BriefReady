@@ -5,6 +5,7 @@ import {
   ProjectNotFoundError,
   withDbRetry,
 } from "@/lib/db";
+import { normalizeClientRequest } from "@/lib/validators/analysis.schema";
 import type { VerifiedFinding } from "@/types/analysis";
 import type {
   ConflictSeverity,
@@ -343,6 +344,18 @@ export async function getIntelligenceSummaryForOwner(
   });
 }
 
+function findingsFingerprint(findings: VerifiedFinding[]): string {
+  return JSON.stringify(
+    findings.map((f) => ({
+      id: f.id,
+      status: f.status,
+      title: f.title,
+      description: f.description,
+      quote: f.evidence?.quote ?? null,
+    }))
+  );
+}
+
 export async function runAndSaveProjectIntelligence(
   params: {
     projectId: string;
@@ -358,6 +371,21 @@ export async function runAndSaveProjectIntelligence(
   },
   db?: PrismaClient
 ): Promise<IntelligenceSummaryDTO> {
+  const analysisInclude = {
+    requirementApprovals: {
+      where: { status: "Approved" },
+      select: { requirementId: true, updatedAt: true },
+    },
+    definitionsOfDone: {
+      take: 1,
+      select: { id: true, updatedAt: true },
+    },
+    requestVersions: {
+      take: 1,
+      select: { requestText: true },
+    },
+  };
+
   const loadTarget = async () => {
     const client = db ?? getDb();
     return Promise.all([
@@ -368,32 +396,12 @@ export async function runAndSaveProjectIntelligence(
       params.analysisId
         ? client.analysis.findFirst({
             where: { id: params.analysisId, projectId: params.projectId },
-            include: {
-              requirementApprovals: {
-                where: { status: "Approved" },
-                select: { requirementId: true },
-              },
-              definitionsOfDone: { select: { id: true } },
-              requestVersions: {
-                take: 1,
-                select: { requestText: true },
-              },
-            },
+            include: analysisInclude,
           })
         : client.analysis.findFirst({
             where: { projectId: params.projectId },
             orderBy: { version: "desc" },
-            include: {
-              requirementApprovals: {
-                where: { status: "Approved" },
-                select: { requirementId: true },
-              },
-              definitionsOfDone: { select: { id: true } },
-              requestVersions: {
-                take: 1,
-                select: { requestText: true },
-              },
-            },
+            include: analysisInclude,
           }),
     ]);
   };
@@ -409,10 +417,54 @@ export async function runAndSaveProjectIntelligence(
     );
   }
 
-  if (
-    targetAnalysis.definitionsOfDone.length > 0 &&
-    !params.forceRefresh
-  ) {
+  const existingDod = targetAnalysis.definitionsOfDone[0] ?? null;
+  const approvedIds = targetAnalysis.requirementApprovals.map(
+    (a) => a.requirementId
+  );
+
+  if (existingDod && !params.intelligenceGenerator) {
+    const hasApprovalUpdates = targetAnalysis.requirementApprovals.some(
+      (a) => a.updatedAt > existingDod.updatedAt
+    );
+
+    if (!params.forceRefresh || !hasApprovalUpdates) {
+      return getIntelligenceSummaryForOwner(
+        {
+          projectId: params.projectId,
+          userId: params.userId,
+          analysisId: targetAnalysis.id,
+        },
+        db
+      );
+    }
+
+    // Approvals changed since DoD was generated: keep existing risks & conflicts
+    // untouched and only clear needsClarification on newly approved requirements.
+    const syncApprovals = async () => {
+      const client = db ?? getDb();
+      await client.$transaction(async (tx) => {
+        if (approvedIds.length > 0) {
+          await tx.doDItem.updateMany({
+            where: {
+              definitionOfDoneId: existingDod.id,
+              sourceFindingId: { in: approvedIds },
+              needsClarification: true,
+            },
+            data: { needsClarification: false },
+          });
+        }
+        await tx.definitionOfDone.update({
+          where: { id: existingDod.id },
+          data: { updatedAt: new Date() },
+        });
+      });
+    };
+    if (db) {
+      await syncApprovals();
+    } else {
+      await withDbRetry(syncApprovals);
+    }
+
     return getIntelligenceSummaryForOwner(
       {
         projectId: params.projectId,
@@ -427,19 +479,103 @@ export async function runAndSaveProjectIntelligence(
     targetAnalysis.requestVersions[0]?.requestText ?? project.originalRequest;
   const findings =
     (targetAnalysis.findings as unknown as VerifiedFinding[]) ?? [];
-  const approvedIds = targetAnalysis.requirementApprovals.map(
-    (a) => a.requirementId
-  );
+  const normalizedRequest = normalizeClientRequest(requestText);
+  const currentFingerprint = findingsFingerprint(findings);
 
   const detectedLang = detectClientRequestLanguage(requestText);
-  const runGenerator =
-    params.intelligenceGenerator ?? generateProjectIntelligence;
-  const generated = await runGenerator({
-    projectName: project.name,
-    originalRequest: requestText,
-    findings,
-    approvedRequirementIds: approvedIds,
-  });
+
+  let generated: GeneratedIntelligenceResult | null = null;
+
+  // If a prior analysis on this project already generated intelligence for the
+  // exact same normalized request text and findings, reuse it verbatim so counts
+  // (risks, conflicts, DoD) never drift across re-runs.
+  if (!params.intelligenceGenerator) {
+    const findMatchingSnapshot = async () => {
+      const client = db ?? getDb();
+      return client.analysis.findMany({
+        where: {
+          projectId: params.projectId,
+          id: { not: targetAnalysis.id },
+          definitionsOfDone: { some: {} },
+        },
+        orderBy: { version: "desc" },
+        take: 5,
+        include: {
+          requestVersions: { take: 1, select: { requestText: true } },
+          requirementConflicts: { orderBy: { createdAt: "asc" } },
+          projectRisks: { orderBy: { createdAt: "asc" } },
+          definitionsOfDone: {
+            take: 1,
+            include: { items: { orderBy: { sortOrder: "asc" } } },
+          },
+        },
+      });
+    };
+
+    const priorAnalyses = db
+      ? await findMatchingSnapshot()
+      : await withDbRetry(findMatchingSnapshot);
+
+    const matchedPrior = priorAnalyses.find((prior) => {
+      const priorText =
+        prior.requestVersions[0]?.requestText ?? project.originalRequest;
+      const priorFindings =
+        (prior.findings as unknown as VerifiedFinding[]) ?? [];
+      return (
+        normalizeClientRequest(priorText) === normalizedRequest &&
+        findingsFingerprint(priorFindings) === currentFingerprint
+      );
+    });
+
+    if (matchedPrior && matchedPrior.definitionsOfDone[0]) {
+      const priorDod = matchedPrior.definitionsOfDone[0];
+      generated = {
+        conflicts: matchedPrior.requirementConflicts.map((c) => ({
+          requirementAId: c.requirementAId,
+          requirementATitle: c.requirementATitle,
+          requirementAQuote: c.requirementAQuote,
+          requirementBId: c.requirementBId,
+          requirementBTitle: c.requirementBTitle,
+          requirementBQuote: c.requirementBQuote,
+          explanation: c.explanation,
+          severity: c.severity as ConflictSeverity,
+          clarificationQuestion: c.clarificationQuestion,
+        })),
+        risks: matchedPrior.projectRisks.map((r) => ({
+          title: r.title,
+          description: r.description,
+          relatedFindingId: r.relatedFindingId,
+          relatedRequirement: r.relatedRequirement,
+          evidenceOrReason: r.evidenceOrReason,
+          riskLevel: r.riskLevel as RiskLevel,
+          mitigation: r.mitigation,
+        })),
+        definitionOfDoneSummary: priorDod.summary,
+        definitionOfDoneItems: priorDod.items.map((item, idx) => ({
+          sourceFindingId: item.sourceFindingId,
+          relatedRequirement: item.relatedRequirement,
+          criterion: item.criterion,
+          needsClarification:
+            item.sourceFindingId && approvedIds.includes(item.sourceFindingId)
+              ? false
+              : item.needsClarification,
+          status: item.status === "Completed" ? "Completed" : "Pending",
+          sortOrder: idx,
+        })),
+      };
+    }
+  }
+
+  if (!generated) {
+    const runGenerator =
+      params.intelligenceGenerator ?? generateProjectIntelligence;
+    generated = await runGenerator({
+      projectName: project.name,
+      originalRequest: requestText,
+      findings,
+      approvedRequirementIds: approvedIds,
+    });
+  }
 
   const saveResults = async () => {
     const client = db ?? getDb();
@@ -538,7 +674,7 @@ export async function runAndSaveProjectIntelligence(
           })),
         });
       }
-    });
+    }, { maxWait: 10000, timeout: 25000 });
   };
   if (db) {
     await saveResults();

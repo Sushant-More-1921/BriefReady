@@ -165,3 +165,10 @@ export const ChecklistPatchActionSchema = z.discriminatedUnion("action", [
       .max(150),
   }),
 ]);
+
+/**
+ * Normalizes whitespace and line endings so unchanged client requests compare identically.
+ */
+export function normalizeClientRequest(text: string): string {
+  return text.trim().replace(/\r\n/g, "\n").replace(/\s+/g, " ");
+}

@@ -11,6 +11,13 @@ interface MatchResult {
   matchedRange: { start: number; end: number } | null;
 }
 
+function normalizeCharForMatch(ch: string): string {
+  if (ch === "\u2018" || ch === "\u2019") return "'";
+  if (ch === "\u201C" || ch === "\u201D") return '"';
+  if (ch === "\u2013" || ch === "\u2014") return "-";
+  return ch;
+}
+
 function normalizeWithIndexMap(input: string): {
   normalized: string;
   indexMap: number[];
@@ -20,7 +27,7 @@ function normalizeWithIndexMap(input: string): {
   let inWhitespace = true;
 
   for (let i = 0; i < input.length; i += 1) {
-    const ch = input[i];
+    const ch = normalizeCharForMatch(input[i]);
     if (/\s/.test(ch)) {
       if (!inWhitespace) {
         chars.push(" ");
@@ -45,11 +52,27 @@ function normalizeWithIndexMap(input: string): {
   };
 }
 
+function stripOuterQuotes(raw: string): string {
+  let q = raw.trim();
+  const pairs: Array<[string, string]> = [
+    ['"', '"'],
+    ["'", "'"],
+    ["\u201C", "\u201D"],
+    ["\u2018", "\u2019"],
+  ];
+  for (const [open, close] of pairs) {
+    if (q.length >= 2 && q.startsWith(open) && q.endsWith(close)) {
+      q = q.slice(open.length, q.length - close.length).trim();
+    }
+  }
+  return q;
+}
+
 export function locateQuoteInSource(
   originalRequest: string,
   rawQuote: string
 ): MatchResult {
-  const quote = rawQuote.trim();
+  const quote = stripOuterQuotes(rawQuote);
   if (!quote || !originalRequest) {
     return { matched: false, matchType: "not_found", matchedRange: null };
   }
@@ -87,9 +110,8 @@ export function locateQuoteInSource(
     return { matched: false, matchType: "not_found", matchedRange: null };
   }
 
-  const normIndex = normSource.normalized
-    .toLowerCase()
-    .indexOf(normQuote.toLowerCase());
+  const lowerNormSource = normSource.normalized.toLowerCase();
+  const normIndex = lowerNormSource.indexOf(normQuote.toLowerCase());
 
   if (normIndex !== -1) {
     const start = normSource.indexMap[normIndex] ?? 0;
@@ -100,6 +122,44 @@ export function locateQuoteInSource(
       matchType: "normalized",
       matchedRange: { start, end },
     };
+  }
+
+  // Handle LLM-abbreviated contiguous ellipsis quotes (e.g., "clause A ... clause B")
+  if (/(\.\.\.|…)/.test(normQuote)) {
+    const parts = normQuote
+      .split(/\s*(?:\.\.\.|…)\s*/)
+      .map((p) => p.trim())
+      .filter((p) => p.length >= 3);
+
+    if (parts.length >= 2) {
+      let searchFrom = 0;
+      let firstNormIdx = -1;
+      let lastEndNormIdx = -1;
+      let allMatched = true;
+
+      for (const part of parts) {
+        const idx = lowerNormSource.indexOf(part.toLowerCase(), searchFrom);
+        if (idx === -1) {
+          allMatched = false;
+          break;
+        }
+        if (firstNormIdx === -1) firstNormIdx = idx;
+        lastEndNormIdx = idx + part.length - 1;
+        searchFrom = idx + part.length;
+      }
+
+      if (allMatched && firstNormIdx !== -1 && lastEndNormIdx !== -1) {
+        const start = normSource.indexMap[firstNormIdx] ?? 0;
+        const end = (normSource.indexMap[lastEndNormIdx] ?? start) + 1;
+        if (end - start <= 260) {
+          return {
+            matched: true,
+            matchType: "normalized",
+            matchedRange: { start, end },
+          };
+        }
+      }
+    }
   }
 
   return { matched: false, matchType: "not_found", matchedRange: null };

@@ -24,6 +24,46 @@ export interface AnalyzeRequestParams {
   aiCaller?: AICaller;
 }
 
+function normalizeRawAnalysisPayload(
+  parsedJson: unknown,
+  projectName: string
+): unknown {
+  if (!parsedJson || typeof parsedJson !== "object" || Array.isArray(parsedJson)) {
+    return parsedJson;
+  }
+
+  const record = { ...(parsedJson as Record<string, unknown>) };
+  const findings = Array.isArray(record.findings) ? record.findings : [];
+
+  if (
+    (typeof record.projectOverview !== "string" ||
+      !record.projectOverview.trim()) &&
+    findings.length > 0
+  ) {
+    const titles = findings
+      .map((item) =>
+        item &&
+        typeof item === "object" &&
+        typeof (item as { title?: unknown }).title === "string"
+          ? (item as { title: string }).title.trim()
+          : ""
+      )
+      .filter(Boolean)
+      .slice(0, 4);
+
+    record.projectOverview =
+      titles.length > 0
+        ? `Requirement breakdown for ${projectName.trim() || "this project"} covering ${titles.join(", ")}.`
+        : `Requirement breakdown for ${projectName.trim() || "this project"} based on the submitted client request.`;
+  }
+
+  if (record.questions === undefined && findings.length > 0) {
+    record.questions = [];
+  }
+
+  return record;
+}
+
 export async function analyzeClientRequest({
   projectName,
   originalRequest,
@@ -38,7 +78,8 @@ export async function analyzeClientRequest({
   });
 
   const parsedJson = extractJsonFromText(rawText);
-  const zodResult = RawAIAnalysisResponseSchema.safeParse(parsedJson);
+  const normalizedJson = normalizeRawAnalysisPayload(parsedJson, projectName);
+  const zodResult = RawAIAnalysisResponseSchema.safeParse(normalizedJson);
 
   if (!zodResult.success) {
     const issueSummary = zodResult.error.issues

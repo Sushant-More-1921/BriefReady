@@ -130,7 +130,7 @@ export async function callGeminiStructuredJson(
         contents: options.userPrompt,
         config: {
           systemInstruction: options.systemPrompt,
-          temperature: 0.1,
+          temperature: 0,
           responseMimeType: "application/json",
         },
       }),

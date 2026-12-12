@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -18,23 +19,61 @@ import {
 } from "lucide-react";
 import { AnalysisView } from "@/components/analysis/AnalysisView";
 import { QuestionsView } from "@/components/analysis/QuestionsView";
-import { BriefEditor } from "@/components/brief-editor/BriefEditor";
-import { ChecklistManager } from "@/components/checklist/ChecklistManager";
-import { CollaborationDashboard } from "@/components/collaboration/CollaborationDashboard";
-import { IntelligenceDashboard } from "@/components/intelligence/IntelligenceDashboard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
-import { VersionComparisonWorkspace } from "@/components/versions/VersionComparisonWorkspace";
 import {
   fetchProjectDetailOnce,
   getWorkspaceCache,
   invalidateWorkspaceCache,
+  primeDemoWorkspaceCache,
   readPersistedPageCache,
   setWorkspaceCache,
   writePersistedPageCache,
 } from "@/lib/cache/workspace-cache";
+
+function TabModuleLoader() {
+  return (
+    <div className="space-y-4">
+      <div className="h-32 rounded-xl border border-[#E2E8F0] bg-white animate-pulse" />
+      <div className="h-52 rounded-xl border border-[#E2E8F0] bg-white animate-pulse" />
+    </div>
+  );
+}
+
+const BriefEditor = dynamic(
+  () => import("@/components/brief-editor/BriefEditor").then((m) => m.BriefEditor),
+  { ssr: false, loading: TabModuleLoader }
+);
+const ChecklistManager = dynamic(
+  () =>
+    import("@/components/checklist/ChecklistManager").then(
+      (m) => m.ChecklistManager
+    ),
+  { ssr: false, loading: TabModuleLoader }
+);
+const CollaborationDashboard = dynamic(
+  () =>
+    import("@/components/collaboration/CollaborationDashboard").then(
+      (m) => m.CollaborationDashboard
+    ),
+  { ssr: false, loading: TabModuleLoader }
+);
+const VersionComparisonWorkspace = dynamic(
+  () =>
+    import("@/components/versions/VersionComparisonWorkspace").then(
+      (m) => m.VersionComparisonWorkspace
+    ),
+  { ssr: false, loading: TabModuleLoader }
+);
+const IntelligenceDashboard = dynamic(
+  () =>
+    import("@/components/intelligence/IntelligenceDashboard").then(
+      (m) => m.IntelligenceDashboard
+    ),
+  { ssr: false, loading: TabModuleLoader }
+);
 import {
   addGuestAnalysisVersion,
   deleteGuestProject,
@@ -44,6 +83,7 @@ import {
 } from "@/lib/guest/storage";
 import { buildMarkdownExport, buildTextExport } from "@/lib/projects/export";
 import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
+import { normalizeClientRequest } from "@/lib/validators/analysis.schema";
 import type { ValidatedAnalysisResult } from "@/types/analysis";
 import type { AnalysisDTO, ProjectDetailDTO } from "@/types/project";
 
@@ -69,11 +109,14 @@ export function ProjectWorkspaceClient({
   const cachedMemory = getWorkspaceCache<ProjectDetailDTO>(
     `project:${projectId}`
   );
-  const cachedMode = getWorkspaceCache<{ isGuest: boolean }>(
+  const cachedMode = getWorkspaceCache<{ isGuest: boolean; isDemo?: boolean }>(
     `project-mode:${projectId}`
   );
   const [isGuestMode, setIsGuestMode] = React.useState(
     cachedMode?.isGuest ?? false
+  );
+  const [isDemoMode, setIsDemoMode] = React.useState(
+    Boolean(cachedMode?.isDemo)
   );
   const [authResolved, setAuthResolved] = React.useState(Boolean(cachedMemory));
   const [project, setProject] = React.useState<ProjectDetailDTO | null>(
@@ -99,7 +142,11 @@ export function ProjectWorkspaceClient({
   const [reanalyzeError, setReanalyzeError] = React.useState<string | null>(
     null
   );
+  const [reanalyzeNotice, setReanalyzeNotice] = React.useState<string | null>(
+    null
+  );
   const [copiedRequest, setCopiedRequest] = React.useState(false);
+  const [resettingDemo, setResettingDemo] = React.useState(false);
 
   React.useEffect(() => {
     const cachedAt = getWorkspaceCache<number>(
@@ -117,9 +164,10 @@ export function ProjectWorkspaceClient({
     const persisted = readPersistedPageCache<ProjectDetailDTO>(
       `project:${projectId}`
     );
-    const persistedMode = readPersistedPageCache<{ isGuest: boolean }>(
-      `project-mode:${projectId}`
-    );
+    const persistedMode = readPersistedPageCache<{
+      isGuest: boolean;
+      isDemo?: boolean;
+    }>(`project-mode:${projectId}`);
     if (persisted && persistedMode && !getWorkspaceCache(`project:${projectId}`)) {
       setWorkspaceCache(`project:${projectId}`, persisted.value);
       setWorkspaceCache(`project-mode:${projectId}`, persistedMode.value);
@@ -127,6 +175,7 @@ export function ProjectWorkspaceClient({
       Promise.resolve().then(() => {
         if (!active) return;
         setIsGuestMode(persistedMode.value.isGuest);
+        setIsDemoMode(Boolean(persistedMode.value.isDemo));
         setAuthResolved(true);
         setProject(persisted.value);
         setNameDraft(persisted.value.name);
@@ -172,8 +221,12 @@ export function ProjectWorkspaceClient({
         if (outcome.project) {
           if (!active) return;
           const loaded = outcome.project;
-          setAppUsageMode("authenticated");
+          const demo = Boolean(outcome.isDemo);
+          if (!demo) {
+            setAppUsageMode("authenticated");
+          }
           setIsGuestMode(false);
+          setIsDemoMode(demo);
           setAuthResolved(true);
           setProject(loaded);
           setNameDraft(loaded.name);
@@ -314,30 +367,49 @@ export function ProjectWorkspaceClient({
     }
   };
 
-  const handleReanalyze = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!project) return;
+  const executeAnalysis = async (rawRequestText: string) => {
+    if (!project || reanalyzing) return;
+    const trimmed = rawRequestText.trim();
+    if (!trimmed) {
+      setReanalyzeError("Client request cannot be empty.");
+      return;
+    }
     setReanalyzing(true);
     setReanalyzeError(null);
+    setReanalyzeNotice(null);
     try {
+      if (
+        project.latestAnalysis &&
+        normalizeClientRequest(trimmed) ===
+          normalizeClientRequest(project.originalRequest)
+      ) {
+        setSelectedVersion(project.latestAnalysis.version);
+        setReanalyzeRequest(project.originalRequest);
+        setShowReanalyze(false);
+        setReanalyzeNotice(
+          "No changes detected in the client request. Existing Confirmed, Unclear, Missing findings and clarification questions were preserved."
+        );
+        return;
+      }
+
       if (isGuestMode) {
         const analyzeRes = await fetch("/api/analyze", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             projectName: project.name,
-            originalRequest: reanalyzeRequest.trim(),
+            originalRequest: trimmed,
           }),
         });
         const analyzeJson = await analyzeRes.json();
         if (!analyzeRes.ok || !analyzeJson.success) {
           throw new Error(
-            analyzeJson?.error?.message || "Re-analysis failed."
+            analyzeJson?.error?.message || "Analysis failed."
           );
         }
         const updated = addGuestAnalysisVersion(project.id, {
           analysis: analyzeJson.data as ValidatedAnalysisResult,
-          updatedOriginalRequest: reanalyzeRequest.trim(),
+          updatedOriginalRequest: trimmed,
         });
         if (!updated) throw new Error("Failed to save local analysis version.");
         setProject(updated);
@@ -351,28 +423,78 @@ export function ProjectWorkspaceClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          originalRequest: reanalyzeRequest.trim(),
+          originalRequest: trimmed,
         }),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        throw new Error(json?.error?.message || "Re-analysis failed.");
+        throw new Error(json?.error?.message || "Analysis failed.");
       }
       const updated: ProjectDetailDTO = json.data.project;
       setWorkspaceCache(`project:${projectId}`, updated);
       setWorkspaceCache(`project-fetched-at:${projectId}`, Date.now());
       writePersistedPageCache(`project:${projectId}`, updated);
       invalidateWorkspaceCache("dashboard:");
+      invalidateWorkspaceCache(`intel:${projectId}`);
+      invalidateWorkspaceCache(`versions:${projectId}`);
+      invalidateWorkspaceCache(`collab:${projectId}`);
       setProject(updated);
       setSelectedVersion(updated.latestAnalysis?.version ?? null);
       setReanalyzeRequest(updated.originalRequest);
       setShowReanalyze(false);
+      if (json.data.unchanged) {
+        setReanalyzeNotice(
+          "No changes detected in the client request. Existing Confirmed, Unclear, Missing findings and clarification questions were preserved."
+        );
+      }
     } catch (err) {
       setReanalyzeError(
-        err instanceof Error ? err.message : "Re-analysis failed."
+        err instanceof Error ? err.message : "Analysis failed."
       );
     } finally {
       setReanalyzing(false);
+    }
+  };
+
+  const handleReanalyze = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await executeAnalysis(reanalyzeRequest);
+  };
+
+  const handleResetDemo = async () => {
+    if (!isDemoMode || resettingDemo) return;
+    if (
+      !window.confirm(
+        "Reset Demo Mode? This will restore the original E-Commerce Website Development request and clear all temporary demo analysis results."
+      )
+    ) {
+      return;
+    }
+    setResettingDemo(true);
+    setReanalyzeError(null);
+    try {
+      const res = await fetch("/api/auth/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset" }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message || "Failed to reset demo.");
+      }
+      primeDemoWorkspaceCache(json.data);
+      const nextProjectId = json.data?.projectId as string | undefined;
+      if (nextProjectId) {
+        router.push(`/dashboard/projects/${nextProjectId}`);
+      } else {
+        router.push("/dashboard");
+      }
+    } catch (err) {
+      setReanalyzeError(
+        err instanceof Error ? err.message : "Failed to reset demo."
+      );
+    } finally {
+      setResettingDemo(false);
     }
   };
 
@@ -416,6 +538,8 @@ export function ProjectWorkspaceClient({
           .then((json) => {
             if (json?.success && json.data?.summary) {
               setWorkspaceCache(key, json.data.summary);
+              setWorkspaceCache(`${key}:at`, Date.now());
+              writePersistedPageCache(key, json.data.summary);
             }
           })
           .catch(() => {});
@@ -429,6 +553,8 @@ export function ProjectWorkspaceClient({
           .then((json) => {
             if (json?.success && json.data?.workspace) {
               setWorkspaceCache(key, json.data.workspace);
+              setWorkspaceCache(`${key}:at`, Date.now());
+              writePersistedPageCache(key, json.data.workspace);
             }
           })
           .catch(() => {});
@@ -442,6 +568,8 @@ export function ProjectWorkspaceClient({
           .then((json) => {
             if (json?.success && json.data?.summary) {
               setWorkspaceCache(key, json.data.summary);
+              setWorkspaceCache(`${key}:at`, Date.now());
+              writePersistedPageCache(key, json.data.summary);
             }
           })
           .catch(() => {});
@@ -449,6 +577,85 @@ export function ProjectWorkspaceClient({
     },
     [authResolved, isGuestMode, project, activeAnalysis]
   );
+
+  // Pre-warm or pre-seed tab caches so first-time tab switches open smoothly
+  React.useEffect(() => {
+    if (!authResolved || isGuestMode || !project) return;
+    if (project.analyses.length === 0) {
+      const collabKey = `collab:${project.id}:latest`;
+      if (!getWorkspaceCache(collabKey)) {
+        setWorkspaceCache(collabKey, {
+          projectId: project.id,
+          projectName: project.name,
+          analysisId: null,
+          analysisVersion: null,
+          shareStatus: "NotShared",
+          activeShare: null,
+          shares: [],
+          metrics: {
+            totalRequirements: 0,
+            pendingApprovals: 0,
+            approvedRequirements: 0,
+            rejectedRequirements: 0,
+            totalQuestions: 0,
+            answeredQuestions: 0,
+            pendingQuestions: 0,
+          },
+          requirements: [],
+          questions: [],
+          decisions: [],
+          recentActivity: [],
+        });
+        setWorkspaceCache(`${collabKey}:at`, Date.now());
+      }
+      const intelKey = `intel:${project.id}:latest`;
+      if (!getWorkspaceCache(intelKey)) {
+        setWorkspaceCache(intelKey, {
+          projectId: project.id,
+          projectName: project.name,
+          analysisId: null,
+          analysisVersion: null,
+          needsGeneration: false,
+          languageAnalysis: null,
+          conflicts: [],
+          conflictMetrics: {
+            total: 0,
+            detected: 0,
+            underReview: 0,
+            resolved: 0,
+            unresolved: 0,
+          },
+          risks: [],
+          riskMetrics: {
+            total: 0,
+            low: 0,
+            medium: 0,
+            high: 0,
+            open: 0,
+            inProgress: 0,
+            resolved: 0,
+          },
+          definitionOfDone: null,
+        });
+        setWorkspaceCache(`${intelKey}:at`, Date.now());
+      }
+      return;
+    }
+
+    // Staggered background prefetch for analyzed projects so first-time tab clicks are instant
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      if (cancelled) return;
+      if (activeTab !== "intelligence") prefetchTabData("intelligence");
+      if (activeTab !== "collaboration") prefetchTabData("collaboration");
+      if (activeTab !== "versions") prefetchTabData("versions");
+    }, 150);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [authResolved, isGuestMode, project, activeTab, prefetchTabData]);
 
   if (loading) {
     if (!showWorkspaceSkeleton) {
@@ -575,6 +782,20 @@ export function ProjectWorkspaceClient({
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
+          {isDemoMode && <Badge variant="info">Demo Mode</Badge>}
+          {isDemoMode && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void handleResetDemo()}
+              disabled={resettingDemo || reanalyzing}
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${resettingDemo ? "animate-spin" : ""}`}
+              />
+              {resettingDemo ? "Resetting..." : "Reset Demo"}
+            </Button>
+          )}
           {isGuestMode && <Badge variant="unclear">Guest Mode (Local)</Badge>}
           {isGuestMode ? (
             <>
@@ -761,10 +982,14 @@ export function ProjectWorkspaceClient({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setShowReanalyze((v) => !v)}
+                    onClick={() => {
+                      setReanalyzeNotice(null);
+                      setReanalyzeError(null);
+                      setShowReanalyze((v) => !v);
+                    }}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
-                    Re-analyze
+                    {project.latestAnalysis ? "Re-analyze" : "Edit Request"}
                   </Button>
                 </div>
               </div>
@@ -774,6 +999,12 @@ export function ProjectWorkspaceClient({
                 {project.originalRequest}
               </pre>
 
+              {reanalyzeNotice && !showReanalyze && (
+                <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-xs text-[#1E40AF]">
+                  {reanalyzeNotice}
+                </div>
+              )}
+
               {showReanalyze && (
                 <form
                   onSubmit={handleReanalyze}
@@ -781,11 +1012,14 @@ export function ProjectWorkspaceClient({
                 >
                   <div className="space-y-0.5">
                     <label className="text-xs font-semibold text-[#1E293B]">
-                      Update Request &amp; Generate Version{" "}
-                      {(project.latestAnalysis?.version ?? 0) + 1}
+                      {project.latestAnalysis
+                        ? `Update Request & Generate Version ${(project.latestAnalysis?.version ?? 0) + 1}`
+                        : "Edit Client Request & Run AI Analysis"}
                     </label>
                     <p className="text-xs text-[#64748B]">
-                      Previous analysis versions remain saved in version history.
+                      {project.latestAnalysis
+                        ? "Previous analysis versions remain saved in version history."
+                        : "Modify the client request if needed, then click Analyse Request."}
                     </p>
                   </div>
                   <Textarea
@@ -819,8 +1053,10 @@ export function ProjectWorkspaceClient({
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           Analyzing...
                         </>
-                      ) : (
+                      ) : project.latestAnalysis ? (
                         "Run Re-analysis"
+                      ) : (
+                        "Analyse Request"
                       )}
                     </Button>
                   </div>
@@ -835,29 +1071,70 @@ export function ProjectWorkspaceClient({
               findings={activeAnalysis.findings}
               verificationSummary={activeAnalysis.verificationSummary}
               originalRequest={project.originalRequest}
+              isDemoMode={isDemoMode}
             />
           ) : (
             <Card>
-              <CardContent className="py-10 text-center space-y-3">
-                <p className="text-sm text-[#64748B]">
-                  No analysis has been generated for this project yet.
-                </p>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => setShowReanalyze(true)}
-                >
-                  Run Analysis
-                </Button>
+              <CardContent className="py-10 text-center space-y-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-[#1E293B]">
+                    No analysis has been generated for this project yet.
+                  </p>
+                  <p className="text-xs text-[#64748B] max-w-lg mx-auto">
+                    {reanalyzing
+                      ? "Running live AI requirement analysis, verifying evidence quotes, and generating clarification questions, brief, and checklist..."
+                      : "Click Analyse Request to analyze the client message and populate requirements, evidence quotations, clarification questions, project brief, and deliverables."}
+                  </p>
+                </div>
+                {reanalyzeError && !showReanalyze && (
+                  <p className="text-xs text-red-600">{reanalyzeError}</p>
+                )}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    disabled={reanalyzing}
+                    onClick={() => void executeAnalysis(reanalyzeRequest)}
+                  >
+                    {reanalyzing ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Analyzing Request...
+                      </>
+                    ) : (
+                      "Analyse Request"
+                    )}
+                  </Button>
+                  {!showReanalyze && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={reanalyzing}
+                      onClick={() => setShowReanalyze(true)}
+                    >
+                      Edit Request
+                    </Button>
+                  )}
+                </div>
               </CardContent>
             </Card>
           )}
         </div>
       )}
 
-      {activeTab === "questions" && (
-        <QuestionsView questions={activeAnalysis?.questions ?? []} />
-      )}
+      {activeTab === "questions" &&
+        (activeAnalysis ? (
+          <QuestionsView questions={activeAnalysis.questions} />
+        ) : (
+          <Card>
+            <CardContent className="py-10 text-center text-sm text-[#64748B]">
+              Run an analysis first to generate clarification questions from
+              unclear and missing requirements.
+            </CardContent>
+          </Card>
+        ))}
 
       {activeTab === "brief" &&
         (activeAnalysis ? (

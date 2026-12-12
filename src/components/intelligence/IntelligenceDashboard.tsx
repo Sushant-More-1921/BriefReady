@@ -20,7 +20,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   getWorkspaceCache,
+  readPersistedPageCache,
   setWorkspaceCache,
+  writePersistedPageCache,
 } from "@/lib/cache/workspace-cache";
 import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 import type {
@@ -61,11 +63,19 @@ export function IntelligenceDashboard({
   analysisId,
 }: IntelligenceDashboardProps) {
   const cacheKey = `intel:${projectId}:${analysisId ?? "latest"}`;
-  const cached = getWorkspaceCache<IntelligenceSummaryDTO>(cacheKey);
+  const persisted = readPersistedPageCache<IntelligenceSummaryDTO>(cacheKey);
+  const cached =
+    getWorkspaceCache<IntelligenceSummaryDTO>(cacheKey) ??
+    persisted?.value ??
+    null;
 
   const [summary, setSummary] = React.useState<IntelligenceSummaryDTO | null>(
     cached
   );
+  const summaryRef = React.useRef<IntelligenceSummaryDTO | null>(cached);
+  React.useEffect(() => {
+    summaryRef.current = summary;
+  }, [summary]);
   const [loading, setLoading] = React.useState(!cached);
   const showSkeleton = useDelayedSkeleton(loading, 150);
   const [generating, setGenerating] = React.useState(false);
@@ -89,6 +99,9 @@ export function IntelligenceDashboard({
     async (forceRefresh: boolean) => {
       setGenerating(true);
       setFeedback(null);
+      const prev = summaryRef.current;
+      const prevRiskSig = prev?.risks.map((r) => r.id).join(",") ?? null;
+      const prevDodUpdatedAt = prev?.definitionOfDone?.updatedAt ?? null;
       try {
         const res = await fetch("/api/intelligence", {
           method: "POST",
@@ -107,11 +120,20 @@ export function IntelligenceDashboard({
         }
         const loaded = json.data.summary as IntelligenceSummaryDTO;
         setWorkspaceCache(cacheKey, loaded);
+        setWorkspaceCache(`${cacheKey}:at`, Date.now());
+        writePersistedPageCache(cacheKey, loaded);
         setSummary(loaded);
         if (forceRefresh) {
+          const nextRiskSig = loaded.risks.map((r) => r.id).join(",");
+          const unchanged =
+            prev !== null &&
+            prevRiskSig === nextRiskSig &&
+            prevDodUpdatedAt === (loaded.definitionOfDone?.updatedAt ?? null);
           setFeedback({
             type: "success",
-            text: "Advanced intelligence refreshed.",
+            text: unchanged
+              ? "No changes detected in client request or requirements. Existing conflicts, risks, and Definition of Done were preserved."
+              : "Advanced intelligence refreshed.",
           });
         }
       } catch (err) {
@@ -130,7 +152,20 @@ export function IntelligenceDashboard({
   );
 
   React.useEffect(() => {
+    const cachedAt = getWorkspaceCache<number>(`${cacheKey}:at`);
+    const mem = getWorkspaceCache<IntelligenceSummaryDTO>(cacheKey);
     let active = true;
+    if (mem && cachedAt && Date.now() - cachedAt < 20_000) {
+      if (mem.needsGeneration && mem.analysisId) {
+        Promise.resolve().then(() => {
+          if (active) void runIntelligenceGeneration(false);
+        });
+      }
+      return () => {
+        active = false;
+      };
+    }
+
     const qs = new URLSearchParams({ projectId });
     if (analysisId) qs.set("analysisId", analysisId);
 
@@ -147,6 +182,8 @@ export function IntelligenceDashboard({
       .then((loaded) => {
         if (!active) return;
         setWorkspaceCache(cacheKey, loaded);
+        setWorkspaceCache(`${cacheKey}:at`, Date.now());
+        writePersistedPageCache(cacheKey, loaded);
         setSummary(loaded);
         setError(null);
         if (loaded.needsGeneration && loaded.analysisId) {

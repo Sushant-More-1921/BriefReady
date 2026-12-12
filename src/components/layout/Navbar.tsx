@@ -28,6 +28,7 @@ interface AuthSessionUser {
 
 interface CachedSessionState {
   user: AuthSessionUser | null;
+  isDemo?: boolean;
 }
 
 export function Navbar() {
@@ -54,7 +55,10 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
   const router = useRouter();
   const cachedSession = getWorkspaceCache<CachedSessionState>("auth:session");
   const [authUser, setAuthUser] = React.useState<AuthSessionUser | null>(
-    cachedSession?.user ?? null
+    cachedSession && !cachedSession.isDemo ? cachedSession.user : null
+  );
+  const [isDemoMode, setIsDemoMode] = React.useState(
+    Boolean(cachedSession?.isDemo)
   );
   const [sessionLoaded, setSessionLoaded] = React.useState(
     Boolean(cachedSession)
@@ -86,11 +90,17 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
       .then((snapshot) => {
         if (!active) return;
         if (snapshot?.authenticated && snapshot.user) {
+          setIsDemoMode(false);
           setAuthUser(snapshot.user);
           setProfileNameDraft(snapshot.user.fullName || "BriefReady User");
           setAppUsageMode("authenticated");
           prefetchDashboardProjects();
+        } else if (snapshot?.isDemo) {
+          setIsDemoMode(true);
+          setAuthUser(null);
+          prefetchDashboardProjects();
         } else {
+          setIsDemoMode(false);
           setAuthUser(null);
         }
       })
@@ -228,6 +238,7 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
       await fetch("/api/auth/signout", { method: "POST" });
       invalidateWorkspaceCache("");
       setAppUsageMode("guest");
+      setIsDemoMode(false);
       setAuthUser(null);
       setShowProfileModal(false);
       router.push("/");
@@ -263,12 +274,12 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
                     key={link.href}
                     href={link.href}
                     onMouseEnter={() => {
-                      if (link.href === "/dashboard" && authUser) {
+                      if (link.href === "/dashboard" && (authUser || isDemoMode)) {
                         prefetchDashboardProjects();
                       }
                     }}
                     onFocus={() => {
-                      if (link.href === "/dashboard" && authUser) {
+                      if (link.href === "/dashboard" && (authUser || isDemoMode)) {
                         prefetchDashboardProjects();
                       }
                     }}
@@ -292,6 +303,25 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
                   <div className="h-7 w-28 rounded-md bg-slate-100 animate-pulse" />
                 </div>
               ) : null
+            ) : isDemoMode ? (
+              <div className="hidden md:flex items-center gap-2">
+                <Badge variant="info">Demo Mode</Badge>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void handleSignOut()}
+                  disabled={signingOut}
+                >
+                  {signingOut ? "Exiting..." : "Exit Demo"}
+                </Button>
+                <Link href="/auth">
+                  <Button variant="outline" size="sm">
+                    <LogIn className="h-3.5 w-3.5" />
+                    Sign In
+                  </Button>
+                </Link>
+              </div>
             ) : authUser ? (
               <button
                 type="button"
@@ -357,7 +387,31 @@ function OwnerNavbar({ pathname }: { pathname: string }) {
                 </Link>
               );
             })}
-            {authUser ? (
+            {isDemoMode ? (
+              <div className="space-y-1.5 border-t border-[#E2E8F0] pt-2">
+                <div className="flex items-center justify-between px-3 py-1">
+                  <Badge variant="info">Demo Mode</Badge>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      void handleSignOut();
+                    }}
+                    className="text-xs font-medium text-[#64748B] hover:text-[#1E293B]"
+                  >
+                    Exit Demo
+                  </button>
+                </div>
+                <Link
+                  href="/auth"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-[#2563EB] hover:bg-[#F8FAFC]"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  Sign In
+                </Link>
+              </div>
+            ) : authUser ? (
               <button
                 type="button"
                 onClick={() => {

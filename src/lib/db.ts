@@ -42,6 +42,7 @@ const globalForPrisma = globalThis as unknown as {
   __briefreadyPrisma?: PrismaClient;
   __briefreadyPrismaVersion?: number;
   __briefreadyPool?: Pool;
+  __briefreadyWarmPromise?: Promise<void> | null;
 };
 
 /**
@@ -53,6 +54,7 @@ export function resetDbPool(): void {
   globalForPrisma.__briefreadyPool = undefined;
   globalForPrisma.__briefreadyPrisma = undefined;
   globalForPrisma.__briefreadyPrismaVersion = undefined;
+  globalForPrisma.__briefreadyWarmPromise = null;
   if (oldPool && oldPool.waitingCount === 0 && oldPool.totalCount === oldPool.idleCount) {
     void oldPool.end().catch(() => {});
   }
@@ -61,7 +63,7 @@ export function resetDbPool(): void {
 export function isTransientConnectionError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
   const code = (err as { code?: unknown }).code;
-  if (code === "P1001" || code === "P1017" || code === "P2024") {
+  if (code === "P1001" || code === "P1017" || code === "P2024" || code === "P2028") {
     return true;
   }
   const message =
@@ -123,8 +125,8 @@ export function getDb(): PrismaClient {
       connectionString.includes("sslmode=require");
     const pool = new Pool({
       connectionString,
-      max: 5,
-      connectionTimeoutMillis: 12000,
+      max: 1,
+      connectionTimeoutMillis: 15000,
       idleTimeoutMillis: 30000,
       keepAlive: true,
       keepAliveInitialDelayMillis: 10000,
@@ -141,4 +143,33 @@ export function getDb(): PrismaClient {
   globalForPrisma.__briefreadyPrisma = client;
   globalForPrisma.__briefreadyPrismaVersion = PRISMA_SCHEMA_VERSION;
   return client;
+}
+
+/**
+ * Non-blocking warm-up so Supabase TLS + PgBouncer pool socket is established
+ * before the user clicks Try Demo or opens a project workspace.
+ */
+export function warmDbPool(): void {
+  if (typeof window !== "undefined" || !isDatabaseConfigured()) return;
+  if (
+    globalForPrisma.__briefreadyPool &&
+    globalForPrisma.__briefreadyPool.totalCount > 0
+  ) {
+    return;
+  }
+  if (globalForPrisma.__briefreadyWarmPromise) return;
+  try {
+    getDb();
+    const pool = globalForPrisma.__briefreadyPool;
+    if (!pool) return;
+    globalForPrisma.__briefreadyWarmPromise = pool
+      .query("SELECT 1")
+      .then(() => {})
+      .catch(() => {})
+      .finally(() => {
+        globalForPrisma.__briefreadyWarmPromise = null;
+      });
+  } catch {
+    // Ignore warm-up errors safely
+  }
 }

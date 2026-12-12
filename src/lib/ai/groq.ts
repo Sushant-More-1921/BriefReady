@@ -83,7 +83,7 @@ export async function callGroqStructuredJson(
             { role: "system", content: options.systemPrompt },
             { role: "user", content: options.userPrompt },
           ],
-          temperature: 0.1,
+          temperature: 0,
           ...(model.startsWith("openai/gpt-oss-")
             ? { reasoning_effort: "low" }
             : {}),

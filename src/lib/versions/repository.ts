@@ -212,8 +212,13 @@ export async function ensureInitialVersionsForProject(
   });
   if (!project) return;
 
-  const existingReqVersionNums = new Set(
-    project.requestVersions.map((rv) => rv.versionNumber)
+  const existingByVersionNum = new Map(
+    project.requestVersions.map((rv) => [rv.versionNumber, rv])
+  );
+  const existingBriefByAnalysisId = new Set(
+    project.briefVersions
+      .map((bv) => bv.analysisId)
+      .filter((id): id is string => Boolean(id))
   );
   let maxBriefVersionNum = project.briefVersions.reduce(
     (max, bv) => Math.max(max, bv.versionNumber),
@@ -221,7 +226,7 @@ export async function ensureInitialVersionsForProject(
   );
 
   // Backfill v1 even if the project had no analyses yet
-  if (project.analyses.length === 0 && !existingReqVersionNums.has(1)) {
+  if (project.analyses.length === 0 && !existingByVersionNum.has(1)) {
     await db.requestVersion.create({
       data: {
         projectId: project.id,
@@ -238,7 +243,41 @@ export async function ensureInitialVersionsForProject(
   }
 
   for (const analysis of project.analyses) {
-    if (existingReqVersionNums.has(analysis.version)) continue;
+    const existingReq = existingByVersionNum.get(analysis.version);
+    if (existingReq) {
+      // If a pre-analysis placeholder v1 existed with analysisId === null, upgrade it once analysis runs
+      if (existingReq.analysisId === null) {
+        await db.requestVersion.update({
+          where: { id: existingReq.id },
+          data: {
+            analysisId: analysis.id,
+            requestText: project.originalRequest,
+            projectOverview: analysis.projectOverview,
+            structuredRequirements:
+              analysis.findings as unknown as Prisma.InputJsonValue,
+          },
+        });
+        if (!existingBriefByAnalysisId.has(analysis.id)) {
+          maxBriefVersionNum += 1;
+          await db.briefVersion.create({
+            data: {
+              projectId: project.id,
+              requestVersionId: existingReq.id,
+              analysisId: analysis.id,
+              versionNumber: maxBriefVersionNum,
+              briefData: analysis.brief as unknown as Prisma.InputJsonValue,
+              changeNote:
+                analysis.version === 1
+                  ? "Initial project brief (v1)"
+                  : `Brief synced from analysis v${analysis.version}`,
+              createdByUserId: project.userId,
+              createdAt: analysis.createdAt,
+            },
+          });
+        }
+      }
+      continue;
+    }
 
     const reqVersion = await db.requestVersion.create({
       data: {
@@ -325,9 +364,15 @@ export async function listVersionsWorkspace(
     return Promise.all([
       client.project.findUnique({
         where: { id: params.projectId },
-        select: { id: true, userId: true, name: true },
+        select: {
+          id: true,
+          userId: true,
+          name: true,
+          originalRequest: true,
+          createdAt: true,
+          _count: { select: { analyses: true } },
+        },
       }),
-      client.analysis.count({ where: { projectId: params.projectId } }),
       client.requestVersion.findMany({
         where: { projectId: params.projectId },
         orderBy: { versionNumber: "desc" },
@@ -354,7 +399,6 @@ export async function listVersionsWorkspace(
   };
   const [
     project,
-    analysisCount,
     versions,
     briefVersions,
     comparisons,
@@ -364,8 +408,43 @@ export async function listVersionsWorkspace(
   if (!project) throw new ProjectNotFoundError();
   if (project.userId !== params.userId) throw new ProjectForbiddenError();
 
-  // Only run backfill if versions haven't been synced yet
-  if (versions.length === 0 || versions.length < analysisCount) {
+  const analysisCount = project._count.analyses;
+
+  // Fast-path unanalyzed project with no version rows yet (avoids extra nested read)
+  if (versions.length === 0 && analysisCount === 0) {
+    const syncClient = db ?? getDb();
+    const createdV1 = await syncClient.requestVersion.create({
+      data: {
+        projectId: project.id,
+        analysisId: null,
+        versionNumber: 1,
+        requestText: project.originalRequest,
+        projectOverview: "",
+        structuredRequirements: [] as unknown as Prisma.InputJsonValue,
+        submittedByUserId: project.userId,
+        createdAt: project.createdAt,
+      },
+    });
+    const mappedV1 = mapRequestVersion(createdV1);
+    return {
+      projectId: project.id,
+      projectName: project.name,
+      latestVersionNumber: mappedV1.versionNumber,
+      versions: [mappedV1],
+      briefVersions: [],
+      comparisons: [],
+      scopeChanges: [],
+    };
+  }
+
+  // Only run backfill if versions haven't been synced yet or an unanalyzed placeholder v1 exists
+  const hasUnsyncedPlaceholder =
+    analysisCount > 0 && versions.some((v) => v.analysisId === null);
+  if (
+    versions.length === 0 ||
+    versions.length < analysisCount ||
+    hasUnsyncedPlaceholder
+  ) {
     const syncClient = db ?? getDb();
     await ensureInitialVersionsForProject(params.projectId, syncClient);
     const [freshVersions, freshBriefs] = await Promise.all([

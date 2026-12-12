@@ -23,7 +23,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Textarea } from "@/components/ui/input";
 import {
   getWorkspaceCache,
+  readPersistedPageCache,
   setWorkspaceCache,
+  writePersistedPageCache,
 } from "@/lib/cache/workspace-cache";
 import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 import type {
@@ -66,7 +68,11 @@ export function VersionComparisonWorkspace({
   onVersionCreated,
 }: VersionComparisonWorkspaceProps) {
   const cacheKey = `versions:${projectId}`;
-  const cachedWorkspace = getWorkspaceCache<VersionsWorkspaceDTO>(cacheKey);
+  const persisted = readPersistedPageCache<VersionsWorkspaceDTO>(cacheKey);
+  const cachedWorkspace =
+    getWorkspaceCache<VersionsWorkspaceDTO>(cacheKey) ??
+    persisted?.value ??
+    null;
   const [workspace, setWorkspace] = React.useState<VersionsWorkspaceDTO | null>(
     cachedWorkspace
   );
@@ -161,10 +167,21 @@ export function VersionComparisonWorkspace({
     }
     const loaded = json.data.workspace as VersionsWorkspaceDTO;
     setWorkspaceCache(cacheKey, loaded);
+    setWorkspaceCache(`${cacheKey}:at`, Date.now());
+    writePersistedPageCache(cacheKey, loaded);
     return loaded;
   }, [projectId, cacheKey]);
 
   React.useEffect(() => {
+    const cachedAt = getWorkspaceCache<number>(`${cacheKey}:at`);
+    if (
+      getWorkspaceCache<VersionsWorkspaceDTO>(cacheKey) &&
+      cachedAt &&
+      Date.now() - cachedAt < 20_000
+    ) {
+      return;
+    }
+
     let active = true;
     fetchWorkspace()
       .then((data) => {
@@ -188,7 +205,7 @@ export function VersionComparisonWorkspace({
     return () => {
       active = false;
     };
-  }, [fetchWorkspace, applyWorkspaceSelection]);
+  }, [fetchWorkspace, applyWorkspaceSelection, cacheKey]);
 
   const handleSubmitNewVersion = async () => {
     setSubmittingVersion(true);

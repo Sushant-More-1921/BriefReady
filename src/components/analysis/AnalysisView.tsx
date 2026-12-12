@@ -25,6 +25,7 @@ interface AnalysisViewProps {
   verificationSummary?: VerificationSummary;
   originalRequest?: string;
   languageAnalysis?: LanguageDetectionResult;
+  isDemoMode?: boolean;
 }
 
 const STATUS_META: Record<
@@ -74,9 +75,15 @@ const CATEGORY_LABELS: Record<string, string> = {
   acceptance_criteria: "Acceptance Criteria",
 };
 
-function FindingItem({ finding }: { finding: VerifiedFinding }) {
+function FindingItem({
+  finding,
+  isDemoMode = false,
+}: {
+  finding: VerifiedFinding;
+  isDemoMode?: boolean;
+}) {
   const meta = STATUS_META[finding.status];
-  const isFlagged = finding.verification.status === "flagged";
+  const isFlagged = !isDemoMode && finding.verification.status === "flagged";
 
   return (
     <div
@@ -163,6 +170,7 @@ export function AnalysisView({
   verificationSummary,
   originalRequest,
   languageAnalysis,
+  isDemoMode = false,
 }: AnalysisViewProps) {
   const [activeFilter, setActiveFilter] = React.useState<"all" | FindingStatus>(
     "all"
@@ -207,7 +215,7 @@ export function AnalysisView({
                   {detectedLanguage.detectedLanguage}
                 </Badge>
               )}
-              {flaggedCount > 0 ? (
+              {!isDemoMode && flaggedCount > 0 ? (
                 <Badge variant="flagged">
                   <ShieldAlert className="h-3.5 w-3.5" />
                   {flaggedCount} Flagged for Review
@@ -231,14 +239,16 @@ export function AnalysisView({
           <p className="text-sm leading-relaxed text-[#1E293B]">
             {projectOverview}
           </p>
-          {verificationSummary && verificationSummary.downgradedCount > 0 && (
-            <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              {verificationSummary.downgradedCount} unverified finding
-              {verificationSummary.downgradedCount === 1 ? " was" : "s were"}{" "}
-              downgraded from Confirmed to Unclear because no matching quote was
-              found in the original request.
-            </p>
-          )}
+          {!isDemoMode &&
+            verificationSummary &&
+            verificationSummary.downgradedCount > 0 && (
+              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                {verificationSummary.downgradedCount} unverified finding
+                {verificationSummary.downgradedCount === 1 ? " was" : "s were"}{" "}
+                downgraded from Confirmed to Unclear because no matching quote
+                was found in the original request.
+              </p>
+            )}
         </CardContent>
       </Card>
 
@@ -301,7 +311,11 @@ export function AnalysisView({
               ) : (
                 <div className="space-y-3">
                   {items.map((finding) => (
-                    <FindingItem key={finding.id} finding={finding} />
+                    <FindingItem
+                      key={finding.id}
+                      finding={finding}
+                      isDemoMode={isDemoMode}
+                    />
                   ))}
                 </div>
               )}

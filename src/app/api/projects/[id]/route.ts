@@ -22,7 +22,10 @@ export async function GET(req: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
     const project = await getAuthorizedProject(id, auth.session.userId);
-    return apiSuccess({ project });
+    return apiSuccess({
+      project,
+      isDemo: auth.session.authMode === "demo",
+    });
   } catch (error) {
     return handleRouteError(error);
   }

@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -12,7 +14,6 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react";
-import { MigrationDialog } from "@/components/auth/MigrationDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,10 +21,19 @@ import {
   getWorkspaceCache,
   invalidateWorkspaceCache,
   prefetchProjectDetail,
+  primeDemoWorkspaceCache,
   readPersistedPageCache,
   setWorkspaceCache,
   writePersistedPageCache,
 } from "@/lib/cache/workspace-cache";
+
+const MigrationDialog = dynamic(
+  () =>
+    import("@/components/auth/MigrationDialog").then(
+      (mod) => mod.MigrationDialog
+    ),
+  { ssr: false }
+);
 import {
   deleteGuestProject,
   getGuestProjects,
@@ -36,10 +46,14 @@ import type { ProjectDetailDTO, ProjectSummaryDTO } from "@/types/project";
 
 interface CachedDashboardState {
   isGuest: boolean;
+  isDemo?: boolean;
   projects: ProjectSummaryDTO[];
 }
 
+const DEMO_PROJECT_NAMES = new Set(["E-Commerce Website Development"]);
+
 export function DashboardClient() {
+  const router = useRouter();
   const cachedDashboard = getWorkspaceCache<CachedDashboardState>(
     "dashboard:projects"
   );
@@ -49,6 +63,10 @@ export function DashboardClient() {
   const [isGuestMode, setIsGuestMode] = React.useState(
     cachedDashboard?.isGuest ?? false
   );
+  const [isDemoMode, setIsDemoMode] = React.useState(
+    Boolean(cachedDashboard?.isDemo)
+  );
+  const [resettingDemo, setResettingDemo] = React.useState(false);
   const [unmigratedGuestProjects, setUnmigratedGuestProjects] = React.useState<
     ProjectDetailDTO[]
   >([]);
@@ -75,6 +93,7 @@ export function DashboardClient() {
       const guestSummaries = getGuestProjectSummaries();
       const guestState: CachedDashboardState = {
         isGuest: true,
+        isDemo: false,
         projects: guestSummaries,
       };
       setWorkspaceCache<CachedDashboardState>("dashboard:projects", guestState);
@@ -82,6 +101,7 @@ export function DashboardClient() {
       return {
         error: null,
         isGuest: true,
+        isDemo: false,
         projects: guestSummaries,
         unmigrated: [] as ProjectDetailDTO[],
       };
@@ -96,15 +116,20 @@ export function DashboardClient() {
             (json?.error?.message as string) || "Failed to load projects.",
         },
         isGuest: false,
+        isDemo: false,
         projects: null,
         unmigrated: [] as ProjectDetailDTO[],
       };
     }
 
-    setAppUsageMode("authenticated");
+    const isDemo = Boolean(json.data.isDemo);
+    if (!isDemo) {
+      setAppUsageMode("authenticated");
+    }
     const loadedProjects = json.data.projects as ProjectSummaryDTO[];
     const authState: CachedDashboardState = {
       isGuest: false,
+      isDemo,
       projects: loadedProjects,
     };
     setWorkspaceCache<CachedDashboardState>("dashboard:projects", authState);
@@ -112,7 +137,7 @@ export function DashboardClient() {
     writePersistedPageCache("dashboard:projects", authState);
 
     let unmigrated: ProjectDetailDTO[] = [];
-    if (migRes) {
+    if (!isDemo && migRes) {
       try {
         const migJson = await migRes.json();
         if (migRes.ok && migJson.success) {
@@ -131,6 +156,7 @@ export function DashboardClient() {
     return {
       error: null,
       isGuest: false,
+      isDemo,
       projects: loadedProjects,
       unmigrated,
     };
@@ -145,6 +171,7 @@ export function DashboardClient() {
         setError(result.error);
       } else if (result.projects) {
         setIsGuestMode(result.isGuest);
+        setIsDemoMode(Boolean(result.isDemo));
         setProjects(result.projects);
         setUnmigratedGuestProjects(result.unmigrated);
       }
@@ -158,13 +185,16 @@ export function DashboardClient() {
   }, [fetchProjectsData]);
 
   React.useEffect(() => {
+    const cachedState = getWorkspaceCache<CachedDashboardState>(
+      "dashboard:projects"
+    );
     const cachedAt = getWorkspaceCache<number>("dashboard:fetchedAt");
     const localGuests = getGuestProjects();
     if (
-      getWorkspaceCache<CachedDashboardState>("dashboard:projects") &&
+      cachedState &&
       cachedAt &&
       Date.now() - cachedAt < 15_000 &&
-      localGuests.length === 0
+      (cachedState.isDemo || localGuests.length === 0)
     ) {
       return;
     }
@@ -179,6 +209,7 @@ export function DashboardClient() {
       Promise.resolve().then(() => {
         if (!active) return;
         setIsGuestMode(persisted.value.isGuest);
+        setIsDemoMode(Boolean(persisted.value.isDemo));
         setProjects(persisted.value.projects);
         setLoading(false);
       });
@@ -193,6 +224,7 @@ export function DashboardClient() {
           }
         } else if (result.projects) {
           setIsGuestMode(result.isGuest);
+          setIsDemoMode(Boolean(result.isDemo));
           setProjects(result.projects);
           setUnmigratedGuestProjects(result.unmigrated);
         }
@@ -211,6 +243,12 @@ export function DashboardClient() {
       active = false;
     };
   }, [fetchProjectsData]);
+
+  React.useEffect(() => {
+    if (isDemoMode && projects.length === 1) {
+      router.prefetch(`/dashboard/projects/${projects[0].id}`);
+    }
+  }, [isDemoMode, projects, router]);
 
   const handleDelete = async (project: ProjectSummaryDTO) => {
     if (
@@ -246,6 +284,7 @@ export function DashboardClient() {
         const next = prev.filter((p) => p.id !== project.id);
         setWorkspaceCache<CachedDashboardState>("dashboard:projects", {
           isGuest: false,
+          isDemo: isDemoMode,
           projects: next,
         });
         return next;
@@ -257,6 +296,44 @@ export function DashboardClient() {
       });
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleResetDemo = async () => {
+    if (
+      !window.confirm(
+        "Reset Demo Mode? This will restore the original single E-Commerce Website Development request and clear any temporary demo analyses or edits."
+      )
+    ) {
+      return;
+    }
+    setResettingDemo(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset" }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message || "Failed to reset demo projects.");
+      }
+      primeDemoWorkspaceCache(json.data);
+      if (Array.isArray(json.data.projects)) {
+        setIsGuestMode(false);
+        setIsDemoMode(true);
+        setProjects(json.data.projects as ProjectSummaryDTO[]);
+      } else {
+        await loadProjects();
+      }
+    } catch (err) {
+      setError({
+        message:
+          err instanceof Error ? err.message : "Failed to reset demo projects.",
+      });
+    } finally {
+      setResettingDemo(false);
     }
   };
 
@@ -307,16 +384,32 @@ export function DashboardClient() {
             <h1 className="text-2xl font-bold tracking-tight text-[#1E293B]">
               Projects
             </h1>
+            {isDemoMode && <Badge variant="info">Demo Mode</Badge>}
             {isGuestMode && <Badge variant="unclear">Guest Mode</Badge>}
           </div>
           <p className="text-sm text-[#64748B]">
-            {isGuestMode
-              ? "Projects are saved locally on this browser and device."
-              : "Manage client requirement analyses, briefs, and deliverables."}
+            {isDemoMode
+              ? "Exploring BriefReady with a live AI demo project in an isolated session."
+              : isGuestMode
+                ? "Projects are saved locally on this browser and device."
+                : "Manage client requirement analyses, briefs, and deliverables."}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
+          {isDemoMode && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void handleResetDemo()}
+              disabled={resettingDemo || loading}
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${resettingDemo ? "animate-spin" : ""}`}
+              />
+              {resettingDemo ? "Resetting..." : "Reset Demo"}
+            </Button>
+          )}
           {isGuestMode && (
             <Link href="/auth">
               <Button variant="outline" size="sm">
@@ -344,7 +437,7 @@ export function DashboardClient() {
       </div>
 
       {/* Pending Guest Migration Banner for Authenticated Users */}
-      {!loading && !isGuestMode && unmigratedGuestProjects.length > 0 && (
+      {!loading && !isGuestMode && !isDemoMode && unmigratedGuestProjects.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <UploadCloud className="h-4 w-4 text-[#2563EB] shrink-0" />
@@ -514,6 +607,9 @@ export function DashboardClient() {
                       >
                         {project.name}
                       </Link>
+                      {isDemoMode && DEMO_PROJECT_NAMES.has(project.name) && (
+                        <Badge variant="outline">Demo Project</Badge>
+                      )}
                       {project.latestAnalysisVersion !== null && (
                         <Badge variant="info">
                           v{project.latestAnalysisVersion}
@@ -537,22 +633,33 @@ export function DashboardClient() {
                     </p>
 
                     <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
-                      <Badge variant="confirmed">
-                        {project.counts.confirmed} Confirmed
-                      </Badge>
-                      <Badge variant="unclear">
-                        {project.counts.unclear} Unclear
-                      </Badge>
-                      <Badge variant="missing">
-                        {project.counts.missing} Missing
-                      </Badge>
-                      <span className="text-[#64748B]">
-                        {project.counts.questions} Questions
-                      </span>
-                      <span className="text-[#64748B]">
-                        Checklist: {project.counts.checklistCompleted}/
-                        {project.counts.checklistTotal} ({checklistPct}%)
-                      </span>
+                      {project.latestAnalysisVersion === null ? (
+                        <>
+                          <Badge variant="unclear">Not Analyzed Yet</Badge>
+                          <span className="text-[#64748B]">
+                            Open project and click Analyse Request to run live AI analysis.
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Badge variant="confirmed">
+                            {project.counts.confirmed} Confirmed
+                          </Badge>
+                          <Badge variant="unclear">
+                            {project.counts.unclear} Unclear
+                          </Badge>
+                          <Badge variant="missing">
+                            {project.counts.missing} Missing
+                          </Badge>
+                          <span className="text-[#64748B]">
+                            {project.counts.questions} Questions
+                          </span>
+                          <span className="text-[#64748B]">
+                            Checklist: {project.counts.checklistCompleted}/
+                            {project.counts.checklistTotal} ({checklistPct}%)
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
 

@@ -1,7 +1,9 @@
-import type { ProjectDetailDTO } from "@/types/project";
+import type { ProjectDetailDTO, ProjectSummaryDTO } from "@/types/project";
 
 export interface AuthSessionSnapshot {
   authenticated: boolean;
+  isDemo: boolean;
+  authMode: "authenticated" | "demo" | "guest";
   supabaseConfigured: boolean;
   supabasePublicConfig: {
     url: string | null;
@@ -24,6 +26,7 @@ const DEFAULT_PAGE_CACHE_MAX_AGE_MS = 180_000;
 export interface ProjectFetchOutcome {
   status: number;
   project: ProjectDetailDTO | null;
+  isDemo?: boolean;
   errorMessage?: string;
 }
 
@@ -164,8 +167,12 @@ function fetchSessionFromServer(): Promise<AuthSessionSnapshot | null> {
       if (!res.ok || !json?.success || !json.data) {
         return null;
       }
+      const isDemo = Boolean(json.data.isDemo);
+      const authenticated = Boolean(json.data.authenticated);
       const snapshot: AuthSessionSnapshot = {
-        authenticated: Boolean(json.data.authenticated),
+        authenticated,
+        isDemo,
+        authMode: authenticated ? "authenticated" : isDemo ? "demo" : "guest",
         supabaseConfigured: Boolean(json.data.supabaseConfigured),
         supabasePublicConfig:
           (json.data.supabasePublicConfig as {
@@ -173,12 +180,15 @@ function fetchSessionFromServer(): Promise<AuthSessionSnapshot | null> {
             anonKey: string | null;
           } | null) ?? null,
         user:
-          json.data.authenticated && json.data.user
+          (authenticated || isDemo) && json.data.user
             ? (json.data.user as AuthSessionSnapshot["user"])
             : null,
       };
       setWorkspaceCache("auth:session-full", snapshot);
-      setWorkspaceCache("auth:session", { user: snapshot.user });
+      setWorkspaceCache("auth:session", {
+        user: snapshot.user,
+        isDemo: snapshot.isDemo,
+      });
       writeStoredSessionSnapshot(snapshot);
       return snapshot;
     })
@@ -203,7 +213,10 @@ export async function fetchAuthSessionOnce(): Promise<AuthSessionSnapshot | null
   const stored = readStoredSessionSnapshot();
   if (stored) {
     setWorkspaceCache("auth:session-full", stored.snapshot);
-    setWorkspaceCache("auth:session", { user: stored.snapshot.user });
+    setWorkspaceCache("auth:session", {
+      user: stored.snapshot.user,
+      isDemo: Boolean(stored.snapshot.isDemo),
+    });
     if (Date.now() - stored.cachedAt > SESSION_REVALIDATE_AFTER_MS) {
       void fetchSessionFromServer();
     }
@@ -232,6 +245,7 @@ export function prefetchDashboardProjects(): void {
       if (json?.success && Array.isArray(json.data?.projects)) {
         const payload = {
           isGuest: false,
+          isDemo: Boolean(json.data.isDemo),
           projects: json.data.projects,
         };
         setWorkspaceCache("dashboard:projects", payload);
@@ -256,14 +270,19 @@ export function fetchProjectDetailOnce(
       const json = await res.json().catch(() => null);
       if (res.ok && json?.success && json.data?.project) {
         const loaded = json.data.project as ProjectDetailDTO;
+        const isDemo = Boolean(json.data.isDemo);
         setWorkspaceCache(`project:${projectId}`, loaded);
-        setWorkspaceCache(`project-mode:${projectId}`, { isGuest: false });
+        setWorkspaceCache(`project-mode:${projectId}`, {
+          isGuest: false,
+          isDemo,
+        });
         setWorkspaceCache(`project-fetched-at:${projectId}`, Date.now());
         writePersistedPageCache(`project:${projectId}`, loaded);
         writePersistedPageCache(`project-mode:${projectId}`, {
           isGuest: false,
+          isDemo,
         });
-        return { status: res.status, project: loaded };
+        return { status: res.status, project: loaded, isDemo };
       }
       return {
         status: res.status,
@@ -297,4 +316,74 @@ export function prefetchProjectDetail(projectId: string): void {
   if (auth && auth.user === null) return;
 
   void fetchProjectDetailOnce(projectId);
+}
+
+/**
+ * Populates auth session, dashboard project list, and initial demo project
+ * caches directly from POST /api/auth/demo so Demo Mode opens instantaneously
+ * without follow-up API round-trips.
+ */
+export function primeDemoWorkspaceCache(data: {
+  user?: {
+    id: string;
+    email: string;
+    fullName: string;
+    supabaseUserId?: string | null;
+  } | null;
+  projects?: ProjectSummaryDTO[];
+  initialProject?: ProjectDetailDTO | null;
+}): void {
+  if (typeof window === "undefined") return;
+
+  const existingSession =
+    getWorkspaceCache<AuthSessionSnapshot>("auth:session-full") ??
+    readStoredSessionSnapshot()?.snapshot ??
+    null;
+
+  invalidateWorkspaceCache("");
+
+  if (data.user) {
+    const snapshot: AuthSessionSnapshot = {
+      authenticated: false,
+      isDemo: true,
+      authMode: "demo",
+      supabaseConfigured: existingSession?.supabaseConfigured ?? false,
+      supabasePublicConfig: existingSession?.supabasePublicConfig ?? null,
+      user: {
+        id: data.user.id,
+        email: data.user.email,
+        fullName: data.user.fullName || "Demo Account",
+        supabaseUserId: null,
+      },
+    };
+    setWorkspaceCache("auth:session-full", snapshot);
+    setWorkspaceCache("auth:session", {
+      user: snapshot.user,
+      isDemo: true,
+    });
+    writeStoredSessionSnapshot(snapshot);
+  }
+
+  if (Array.isArray(data.projects)) {
+    const dashPayload = {
+      isGuest: false,
+      isDemo: true,
+      projects: data.projects,
+    };
+    setWorkspaceCache("dashboard:projects", dashPayload);
+    setWorkspaceCache("dashboard:fetchedAt", Date.now());
+    writePersistedPageCache("dashboard:projects", dashPayload);
+  }
+
+  if (data.initialProject) {
+    const p = data.initialProject;
+    setWorkspaceCache(`project:${p.id}`, p);
+    setWorkspaceCache(`project-mode:${p.id}`, { isGuest: false, isDemo: true });
+    setWorkspaceCache(`project-fetched-at:${p.id}`, Date.now());
+    writePersistedPageCache(`project:${p.id}`, p);
+    writePersistedPageCache(`project-mode:${p.id}`, {
+      isGuest: false,
+      isDemo: true,
+    });
+  }
 }

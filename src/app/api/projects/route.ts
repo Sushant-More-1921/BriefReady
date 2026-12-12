@@ -22,7 +22,10 @@ export async function GET(req: Request) {
 
   try {
     const projects = await listProjectsForUser(auth.session.userId);
-    return apiSuccess({ projects });
+    return apiSuccess({
+      projects,
+      isDemo: auth.session.authMode === "demo",
+    });
   } catch (error) {
     return handleRouteError(error);
   }

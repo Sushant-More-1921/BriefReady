@@ -2,6 +2,7 @@ import { analyzeClientRequest } from "@/lib/ai/analyzer";
 import {
   addAuthorizedAnalysisVersion,
   getAuthorizedProject,
+  updateAuthorizedProject,
 } from "@/lib/projects/repository";
 import { apiSuccess, handleRouteError } from "@/lib/security/api-response";
 import {
@@ -9,7 +10,10 @@ import {
   readValidatedJson,
   requireSession,
 } from "@/lib/security/request";
-import { ReanalyzeInputSchema } from "@/lib/validators/analysis.schema";
+import {
+  normalizeClientRequest,
+  ReanalyzeInputSchema,
+} from "@/lib/validators/analysis.schema";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -32,6 +36,23 @@ export async function POST(req: Request, context: RouteContext) {
     const originalRequest =
       parsed.data.originalRequest ?? existing.originalRequest;
 
+    // Preserve verified Confirmed/Unclear/Missing findings, questions, brief, and checklist
+    // identically when the client request text has not changed.
+    if (
+      existing.latestAnalysis &&
+      normalizeClientRequest(originalRequest) ===
+        normalizeClientRequest(existing.originalRequest)
+    ) {
+      const resultProject =
+        parsed.data.projectName && projectName !== existing.name
+          ? await updateAuthorizedProject(id, auth.session.userId, {
+              name: projectName,
+            })
+          : existing;
+
+      return apiSuccess({ project: resultProject, unchanged: true }, 200);
+    }
+
     const analysis = await analyzeClientRequest({
       projectName,
       originalRequest,
@@ -45,7 +66,7 @@ export async function POST(req: Request, context: RouteContext) {
       updatedOriginalRequest: parsed.data.originalRequest,
     });
 
-    return apiSuccess({ project: updatedProject }, 201);
+    return apiSuccess({ project: updatedProject, unchanged: false }, 201);
   } catch (error) {
     return handleRouteError(error);
   }

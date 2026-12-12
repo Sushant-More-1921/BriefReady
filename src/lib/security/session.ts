@@ -9,7 +9,7 @@ export interface SessionPayload {
   userId: string;
   email: string;
   issuedAt: number;
-  authMode?: "authenticated" | "workspace";
+  authMode?: "authenticated" | "workspace" | "demo";
   supabaseUserId?: string;
   fullName?: string;
 }
@@ -78,7 +78,9 @@ export function verifySessionToken(
         userId: parsed.userId,
         email: parsed.email,
         issuedAt: parsed.issuedAt,
-        ...(parsed.authMode === "authenticated" || parsed.authMode === "workspace"
+        ...(parsed.authMode === "authenticated" ||
+        parsed.authMode === "workspace" ||
+        parsed.authMode === "demo"
           ? { authMode: parsed.authMode }
           : {}),
         ...(typeof parsed.supabaseUserId === "string"

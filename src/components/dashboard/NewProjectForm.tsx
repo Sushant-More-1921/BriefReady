@@ -20,6 +20,7 @@ import {
   MAX_PROJECT_NAME_LENGTH,
   MAX_REQUEST_LENGTH,
   MIN_REQUEST_LENGTH,
+  normalizeClientRequest,
 } from "@/lib/validators/analysis.schema";
 import type { ValidatedAnalysisResult } from "@/types/analysis";
 
@@ -33,6 +34,10 @@ export function NewProjectForm() {
   const [error, setError] = React.useState<string | null>(null);
   const [previewResult, setPreviewResult] =
     React.useState<ValidatedAnalysisResult | null>(null);
+  const lastPreviewRef = React.useRef<{
+    key: string;
+    result: ValidatedAnalysisResult;
+  } | null>(null);
 
   const trimmedName = projectName.trim();
   const trimmedRequest = originalRequest.trim();
@@ -138,6 +143,13 @@ export function NewProjectForm() {
       return;
     }
 
+    const previewKey = `${trimmedName.toLowerCase()}::${normalizeClientRequest(trimmedRequest)}`;
+    if (lastPreviewRef.current?.key === previewKey) {
+      setError(null);
+      setPreviewResult(lastPreviewRef.current.result);
+      return;
+    }
+
     setSubmittingMode("preview");
     setError(null);
     setPreviewResult(null);
@@ -157,6 +169,7 @@ export function NewProjectForm() {
           json?.error?.message || "Failed to run requirement analysis."
         );
       }
+      lastPreviewRef.current = { key: previewKey, result: json.data };
       setPreviewResult(json.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Analysis failed.");

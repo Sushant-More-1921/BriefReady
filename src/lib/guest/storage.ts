@@ -153,32 +153,32 @@ export function createGuestProject(params: {
 
   const analyses: AnalysisDTO[] = params.analysis
     ? [
-        {
-          id: createLocalId("ana"),
-          projectId,
-          version: 1,
-          projectOverview: params.analysis.projectOverview,
-          findings: params.analysis.findings,
-          questions: params.analysis.questions,
-          brief: params.analysis.brief,
-          verificationSummary: params.analysis.verificationSummary,
-          modelUsed: params.analysis.modelUsed,
-          createdAt: now,
-        },
-      ]
+      {
+        id: createLocalId("ana"),
+        projectId,
+        version: 1,
+        projectOverview: params.analysis.projectOverview,
+        findings: params.analysis.findings,
+        questions: params.analysis.questions,
+        brief: params.analysis.brief,
+        verificationSummary: params.analysis.verificationSummary,
+        modelUsed: params.analysis.modelUsed,
+        createdAt: now,
+      },
+    ]
     : [];
 
   const checklistItems: ChecklistItemDTO[] = params.analysis
     ? params.analysis.checklistDraft.map((item) => ({
-        id: createLocalId("chk"),
-        projectId,
-        title: item.title,
-        description: item.description,
-        completed: false,
-        sourceFindingId: item.sourceFindingId,
-        createdAt: now,
-        updatedAt: now,
-      }))
+      id: createLocalId("chk"),
+      projectId,
+      title: item.title,
+      description: item.description,
+      completed: false,
+      sourceFindingId: item.sourceFindingId,
+      createdAt: now,
+      updatedAt: now,
+    }))
     : [];
 
   const project: ProjectDetailDTO = {
@@ -280,16 +280,16 @@ export function patchGuestChecklist(
     items = items.map((item) =>
       item.id === patch.itemId
         ? {
-            ...item,
-            ...(patch.title !== undefined ? { title: patch.title } : {}),
-            ...(patch.description !== undefined
-              ? { description: patch.description }
-              : {}),
-            ...(patch.completed !== undefined
-              ? { completed: patch.completed }
-              : {}),
-            updatedAt: now,
-          }
+          ...item,
+          ...(patch.title !== undefined ? { title: patch.title } : {}),
+          ...(patch.description !== undefined
+            ? { description: patch.description }
+            : {}),
+          ...(patch.completed !== undefined
+            ? { completed: patch.completed }
+            : {}),
+          updatedAt: now,
+        }
         : item
     );
   } else if (patch.action === "delete") {

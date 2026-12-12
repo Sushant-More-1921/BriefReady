@@ -99,6 +99,79 @@ export async function findOrCreateWorkspaceUser(
   });
 }
 
+export function buildProjectSummaryFromRecord(project: {
+  id: string;
+  name: string;
+  originalRequest: string;
+  createdAt: Date;
+  updatedAt: Date;
+  analyses: Array<{
+    version: number;
+    findings?: unknown;
+    questions: unknown;
+    verificationSummary?: unknown;
+  }>;
+  checklistItems: Array<{ completed: boolean }>;
+}): ProjectSummaryDTO {
+  const latest = project.analyses[0];
+  const questionsCount = Array.isArray(latest?.questions)
+    ? latest.questions.length
+    : 0;
+
+  let confirmed = 0;
+  let unclear = 0;
+  let missing = 0;
+  let flagged = 0;
+
+  const summary = latest?.verificationSummary as
+    | Partial<VerificationSummary>
+    | null
+    | undefined;
+  if (
+    summary &&
+    typeof summary.confirmedCount === "number" &&
+    typeof summary.unclearCount === "number" &&
+    typeof summary.missingCount === "number"
+  ) {
+    confirmed = summary.confirmedCount;
+    unclear = summary.unclearCount;
+    missing = summary.missingCount;
+    flagged = typeof summary.flaggedCount === "number" ? summary.flaggedCount : 0;
+  } else {
+    const findings =
+      (latest?.findings as unknown as VerifiedFinding[] | undefined) ?? [];
+    for (const f of findings) {
+      if (f.status === "confirmed") confirmed += 1;
+      else if (f.status === "unclear") unclear += 1;
+      else missing += 1;
+      if (f.verification?.status === "flagged") flagged += 1;
+    }
+  }
+
+  const checklistTotal = project.checklistItems.length;
+  const checklistCompleted = project.checklistItems.filter(
+    (i) => i.completed
+  ).length;
+
+  return {
+    id: project.id,
+    name: project.name,
+    originalRequest: project.originalRequest,
+    createdAt: project.createdAt.toISOString(),
+    updatedAt: project.updatedAt.toISOString(),
+    latestAnalysisVersion: latest?.version ?? null,
+    counts: {
+      confirmed,
+      unclear,
+      missing,
+      flagged,
+      questions: questionsCount,
+      checklistTotal,
+      checklistCompleted,
+    },
+  };
+}
+
 export async function listProjectsForUser(
   userId: string,
   db?: PrismaClient
@@ -116,6 +189,7 @@ export async function listProjectsForUser(
             version: true,
             findings: true,
             questions: true,
+            verificationSummary: true,
           },
         },
         checklistItems: {
@@ -126,49 +200,14 @@ export async function listProjectsForUser(
   };
   const projects = db ? await run() : await withDbRetry(run);
 
-  return projects.map((project) => {
-    const latest = project.analyses[0];
-    const findings =
-      (latest?.findings as unknown as VerifiedFinding[] | undefined) ?? [];
-    const questionsCount = Array.isArray(latest?.questions)
-      ? latest.questions.length
-      : 0;
+  return projects.map(buildProjectSummaryFromRecord);
+}
 
-    let confirmed = 0;
-    let unclear = 0;
-    let missing = 0;
-    let flagged = 0;
-
-    for (const f of findings) {
-      if (f.status === "confirmed") confirmed += 1;
-      else if (f.status === "unclear") unclear += 1;
-      else missing += 1;
-      if (f.verification?.status === "flagged") flagged += 1;
-    }
-
-    const checklistTotal = project.checklistItems.length;
-    const checklistCompleted = project.checklistItems.filter(
-      (i) => i.completed
-    ).length;
-
-    return {
-      id: project.id,
-      name: project.name,
-      originalRequest: project.originalRequest,
-      createdAt: project.createdAt.toISOString(),
-      updatedAt: project.updatedAt.toISOString(),
-      latestAnalysisVersion: latest?.version ?? null,
-      counts: {
-        confirmed,
-        unclear,
-        missing,
-        flagged,
-        questions: questionsCount,
-        checklistTotal,
-        checklistCompleted,
-      },
-    };
-  });
+function runWithDb<T>(
+  db: PrismaClient | undefined,
+  fn: (client: PrismaClient) => Promise<T>
+): Promise<T> {
+  return db ? fn(db) : withDbRetry(() => fn(getDb()));
 }
 
 export async function createProjectWithAnalysis(
@@ -178,9 +217,10 @@ export async function createProjectWithAnalysis(
     originalRequest: string;
     analysis: ValidatedAnalysisResult | null;
   },
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<ProjectDetailDTO> {
-  const created = await db.$transaction(async (tx) => {
+  const created = await runWithDb(db, (client) =>
+    client.$transaction(async (tx) => {
     const project = await tx.project.create({
       data: {
         userId: params.userId,
@@ -226,7 +266,8 @@ export async function createProjectWithAnalysis(
         checklistItems: { orderBy: { createdAt: "asc" } },
       },
     });
-  });
+    })
+  );
 
   const analyses = created.analyses.map(mapAnalysisRecord);
   return {
@@ -298,18 +339,20 @@ export async function updateAuthorizedProject(
   projectId: string,
   userId: string,
   data: { name?: string; originalRequest?: string },
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<ProjectDetailDTO> {
-  await assertProjectOwnership(projectId, userId, db);
+  await runWithDb(db, async (client) => {
+    await assertProjectOwnership(projectId, userId, client);
 
-  await db.project.update({
-    where: { id: projectId },
-    data: {
-      ...(data.name !== undefined ? { name: data.name } : {}),
-      ...(data.originalRequest !== undefined
-        ? { originalRequest: data.originalRequest }
-        : {}),
-    },
+    await client.project.update({
+      where: { id: projectId },
+      data: {
+        ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(data.originalRequest !== undefined
+          ? { originalRequest: data.originalRequest }
+          : {}),
+      },
+    });
   });
 
   return getAuthorizedProject(projectId, userId, db);
@@ -318,43 +361,47 @@ export async function updateAuthorizedProject(
 export async function deleteAuthorizedProject(
   projectId: string,
   userId: string,
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<void> {
-  await assertProjectOwnership(projectId, userId, db);
-  await db.project.delete({ where: { id: projectId } });
+  await runWithDb(db, async (client) => {
+    await assertProjectOwnership(projectId, userId, client);
+    await client.project.delete({ where: { id: projectId } });
+  });
 }
 
 export async function saveAuthorizedBrief(
   projectId: string,
   userId: string,
   brief: ProjectBrief,
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<AnalysisDTO> {
-  await assertProjectOwnership(projectId, userId, db);
+  const updated = await runWithDb(db, async (client) => {
+    await assertProjectOwnership(projectId, userId, client);
 
-  const latest = await db.analysis.findFirst({
-    where: { projectId },
-    orderBy: { version: "desc" },
-  });
-
-  if (!latest) {
-    throw new ProjectNotFoundError(
-      "No analysis exists for this project yet. Run an analysis before editing the brief."
-    );
-  }
-
-  const updated = await db.$transaction(async (tx) => {
-    const analysis = await tx.analysis.update({
-      where: { id: latest.id },
-      data: {
-        brief: brief as unknown as Prisma.InputJsonValue,
-      },
+    const latest = await client.analysis.findFirst({
+      where: { projectId },
+      orderBy: { version: "desc" },
     });
-    await tx.project.update({
-      where: { id: projectId },
-      data: { updatedAt: new Date() },
+
+    if (!latest) {
+      throw new ProjectNotFoundError(
+        "No analysis exists for this project yet. Run an analysis before editing the brief."
+      );
+    }
+
+    return client.$transaction(async (tx) => {
+      const analysis = await tx.analysis.update({
+        where: { id: latest.id },
+        data: {
+          brief: brief as unknown as Prisma.InputJsonValue,
+        },
+      });
+      await tx.project.update({
+        where: { id: projectId },
+        data: { updatedAt: new Date() },
+      });
+      return analysis;
     });
-    return analysis;
   });
 
   return mapAnalysisRecord(updated);
@@ -384,74 +431,76 @@ export async function patchAuthorizedChecklist(
   projectId: string,
   userId: string,
   patch: ChecklistPatchInput,
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<ChecklistItemDTO[]> {
-  await assertProjectOwnership(projectId, userId, db);
+  const items = await runWithDb(db, async (client) => {
+    await assertProjectOwnership(projectId, userId, client);
 
-  await db.$transaction(async (tx) => {
-    if (patch.action === "add") {
-      await tx.checklistItem.create({
-        data: {
-          projectId,
-          title: patch.title,
-          description: patch.description ?? "",
-          completed: false,
-          sourceFindingId: null,
-        },
-      });
-    } else if (patch.action === "update") {
-      const existing = await tx.checklistItem.findFirst({
-        where: { id: patch.itemId, projectId },
-      });
-      if (!existing) {
-        throw new ProjectNotFoundError("Checklist item not found.");
-      }
-      await tx.checklistItem.update({
-        where: { id: patch.itemId },
-        data: {
-          ...(patch.title !== undefined ? { title: patch.title } : {}),
-          ...(patch.description !== undefined
-            ? { description: patch.description }
-            : {}),
-          ...(patch.completed !== undefined
-            ? { completed: patch.completed }
-            : {}),
-        },
-      });
-    } else if (patch.action === "delete") {
-      const existing = await tx.checklistItem.findFirst({
-        where: { id: patch.itemId, projectId },
-      });
-      if (!existing) {
-        throw new ProjectNotFoundError("Checklist item not found.");
-      }
-      await tx.checklistItem.delete({
-        where: { id: patch.itemId },
-      });
-    } else if (patch.action === "replace_all") {
-      await tx.checklistItem.deleteMany({ where: { projectId } });
-      if (patch.items.length > 0) {
-        await tx.checklistItem.createMany({
-          data: patch.items.map((item) => ({
+    await client.$transaction(async (tx) => {
+      if (patch.action === "add") {
+        await tx.checklistItem.create({
+          data: {
             projectId,
-            title: item.title,
-            description: item.description ?? "",
-            completed: item.completed,
-            sourceFindingId: item.sourceFindingId ?? null,
-          })),
+            title: patch.title,
+            description: patch.description ?? "",
+            completed: false,
+            sourceFindingId: null,
+          },
         });
+      } else if (patch.action === "update") {
+        const existing = await tx.checklistItem.findFirst({
+          where: { id: patch.itemId, projectId },
+        });
+        if (!existing) {
+          throw new ProjectNotFoundError("Checklist item not found.");
+        }
+        await tx.checklistItem.update({
+          where: { id: patch.itemId },
+          data: {
+            ...(patch.title !== undefined ? { title: patch.title } : {}),
+            ...(patch.description !== undefined
+              ? { description: patch.description }
+              : {}),
+            ...(patch.completed !== undefined
+              ? { completed: patch.completed }
+              : {}),
+          },
+        });
+      } else if (patch.action === "delete") {
+        const existing = await tx.checklistItem.findFirst({
+          where: { id: patch.itemId, projectId },
+        });
+        if (!existing) {
+          throw new ProjectNotFoundError("Checklist item not found.");
+        }
+        await tx.checklistItem.delete({
+          where: { id: patch.itemId },
+        });
+      } else if (patch.action === "replace_all") {
+        await tx.checklistItem.deleteMany({ where: { projectId } });
+        if (patch.items.length > 0) {
+          await tx.checklistItem.createMany({
+            data: patch.items.map((item) => ({
+              projectId,
+              title: item.title,
+              description: item.description ?? "",
+              completed: item.completed,
+              sourceFindingId: item.sourceFindingId ?? null,
+            })),
+          });
+        }
       }
-    }
 
-    await tx.project.update({
-      where: { id: projectId },
-      data: { updatedAt: new Date() },
+      await tx.project.update({
+        where: { id: projectId },
+        data: { updatedAt: new Date() },
+      });
     });
-  });
 
-  const items = await db.checklistItem.findMany({
-    where: { projectId },
-    orderBy: { createdAt: "asc" },
+    return client.checklistItem.findMany({
+      where: { projectId },
+      orderBy: { createdAt: "asc" },
+    });
   });
   return items.map(mapChecklistRecord);
 }
@@ -464,70 +513,72 @@ export async function addAuthorizedAnalysisVersion(
     updatedOriginalRequest?: string;
     updatedName?: string;
   },
-  db: PrismaClient = getDb()
+  db?: PrismaClient
 ): Promise<ProjectDetailDTO> {
-  await assertProjectOwnership(params.projectId, params.userId, db);
+  await runWithDb(db, async (client) => {
+    await assertProjectOwnership(params.projectId, params.userId, client);
 
-  await db.$transaction(async (tx) => {
-    const latest = await tx.analysis.findFirst({
-      where: { projectId: params.projectId },
-      orderBy: { version: "desc" },
-      select: { version: true },
-    });
-
-    const nextVersion = (latest?.version ?? 0) + 1;
-
-    await tx.project.update({
-      where: { id: params.projectId },
-      data: {
-        ...(params.updatedName !== undefined
-          ? { name: params.updatedName }
-          : {}),
-        ...(params.updatedOriginalRequest !== undefined
-          ? { originalRequest: params.updatedOriginalRequest }
-          : {}),
-        updatedAt: new Date(),
-      },
-    });
-
-    await tx.analysis.create({
-      data: {
-        projectId: params.projectId,
-        version: nextVersion,
-        projectOverview: params.analysis.projectOverview,
-        findings: params.analysis.findings as unknown as Prisma.InputJsonValue,
-        questions:
-          params.analysis.questions as unknown as Prisma.InputJsonValue,
-        brief: params.analysis.brief as unknown as Prisma.InputJsonValue,
-        verificationSummary:
-          params.analysis
-            .verificationSummary as unknown as Prisma.InputJsonValue,
-        modelUsed: params.analysis.modelUsed,
-      },
-    });
-
-    const existingItems = await tx.checklistItem.findMany({
-      where: { projectId: params.projectId },
-      select: { title: true },
-    });
-    const existingTitles = new Set(
-      existingItems.map((i) => i.title.trim().toLowerCase())
-    );
-    const newItems = params.analysis.checklistDraft.filter(
-      (item) => !existingTitles.has(item.title.trim().toLowerCase())
-    );
-
-    if (newItems.length > 0) {
-      await tx.checklistItem.createMany({
-        data: newItems.map((item) => ({
-          projectId: params.projectId,
-          title: item.title,
-          description: item.description,
-          completed: false,
-          sourceFindingId: item.sourceFindingId,
-        })),
+    await client.$transaction(async (tx) => {
+      const latest = await tx.analysis.findFirst({
+        where: { projectId: params.projectId },
+        orderBy: { version: "desc" },
+        select: { version: true },
       });
-    }
+
+      const nextVersion = (latest?.version ?? 0) + 1;
+
+      await tx.project.update({
+        where: { id: params.projectId },
+        data: {
+          ...(params.updatedName !== undefined
+            ? { name: params.updatedName }
+            : {}),
+          ...(params.updatedOriginalRequest !== undefined
+            ? { originalRequest: params.updatedOriginalRequest }
+            : {}),
+          updatedAt: new Date(),
+        },
+      });
+
+      await tx.analysis.create({
+        data: {
+          projectId: params.projectId,
+          version: nextVersion,
+          projectOverview: params.analysis.projectOverview,
+          findings: params.analysis.findings as unknown as Prisma.InputJsonValue,
+          questions:
+            params.analysis.questions as unknown as Prisma.InputJsonValue,
+          brief: params.analysis.brief as unknown as Prisma.InputJsonValue,
+          verificationSummary:
+            params.analysis
+              .verificationSummary as unknown as Prisma.InputJsonValue,
+          modelUsed: params.analysis.modelUsed,
+        },
+      });
+
+      const existingItems = await tx.checklistItem.findMany({
+        where: { projectId: params.projectId },
+        select: { title: true },
+      });
+      const existingTitles = new Set(
+        existingItems.map((i) => i.title.trim().toLowerCase())
+      );
+      const newItems = params.analysis.checklistDraft.filter(
+        (item) => !existingTitles.has(item.title.trim().toLowerCase())
+      );
+
+      if (newItems.length > 0) {
+        await tx.checklistItem.createMany({
+          data: newItems.map((item) => ({
+            projectId: params.projectId,
+            title: item.title,
+            description: item.description,
+            completed: false,
+            sourceFindingId: item.sourceFindingId,
+          })),
+        });
+      }
+    }, { maxWait: 10000, timeout: 25000 });
   });
 
   return getAuthorizedProject(params.projectId, params.userId, db);

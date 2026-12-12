@@ -17,7 +17,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getWorkspaceCache,
+  readPersistedPageCache,
   setWorkspaceCache,
+  writePersistedPageCache,
 } from "@/lib/cache/workspace-cache";
 import { useDelayedSkeleton } from "@/lib/use-delayed-skeleton";
 import type {
@@ -44,7 +46,11 @@ export function CollaborationDashboard({
   analysisId,
 }: CollaborationDashboardProps) {
   const cacheKey = `collab:${projectId}:${analysisId ?? "latest"}`;
-  const cachedSummary = getWorkspaceCache<CollaborationSummaryDTO>(cacheKey);
+  const persisted = readPersistedPageCache<CollaborationSummaryDTO>(cacheKey);
+  const cachedSummary =
+    getWorkspaceCache<CollaborationSummaryDTO>(cacheKey) ??
+    persisted?.value ??
+    null;
   const [summary, setSummary] = React.useState<CollaborationSummaryDTO | null>(
     cachedSummary
   );
@@ -65,6 +71,8 @@ export function CollaborationDashboard({
     }
     const loaded = json.data.summary as CollaborationSummaryDTO;
     setWorkspaceCache(cacheKey, loaded);
+    setWorkspaceCache(`${cacheKey}:at`, Date.now());
+    writePersistedPageCache(cacheKey, loaded);
     return loaded;
   }, [projectId, analysisId, cacheKey]);
 
@@ -86,6 +94,15 @@ export function CollaborationDashboard({
   }, [fetchSummaryData]);
 
   React.useEffect(() => {
+    const cachedAt = getWorkspaceCache<number>(`${cacheKey}:at`);
+    if (
+      getWorkspaceCache<CollaborationSummaryDTO>(cacheKey) &&
+      cachedAt &&
+      Date.now() - cachedAt < 20_000
+    ) {
+      return;
+    }
+
     let active = true;
     fetchSummaryData()
       .then((data) => {
@@ -109,7 +126,7 @@ export function CollaborationDashboard({
     return () => {
       active = false;
     };
-  }, [fetchSummaryData]);
+  }, [fetchSummaryData, cacheKey]);
 
   if (loading) {
     if (!showSkeleton) {
